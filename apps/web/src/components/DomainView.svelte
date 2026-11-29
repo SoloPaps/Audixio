@@ -69,27 +69,11 @@ const title = $derived(
       ? t('domaine.performance.title')
       : sentence,
 );
-const lede = $derived(
-  domainLede(
-    domainId,
-    level,
-    findings.filter((item) => item.status !== 'pass').length,
-    sentence,
-    findings.length,
-  ),
-);
+const lede = $derived(domainLede(level, sentence, findings.length));
 const cardTitle = $derived(
-  shownConclusion(
-    level,
-    domainId === 'performance' ? t('domaine.card.speed') : sentence,
-  ) ?? t('hub.untested'),
+  shownConclusion(level, sentence) ?? t('hub.untested'),
 );
-const cardSub = $derived(
-  shownConclusion(
-    level,
-    domainId === 'performance' ? t('domaine.card.speed.sub') : name,
-  ) ?? '',
-);
+const cardSub = $derived(shownConclusion(level, name) ?? '');
 const order = REPORT_DOMAINS as readonly string[];
 const index = $derived(Math.max(0, order.indexOf(domainId)));
 const prevId = $derived(
@@ -187,36 +171,12 @@ const chkN = $derived(
 const selectedN = $derived(fixN + chkN);
 const ladder = ['D', 'C', 'B', 'A'] as const;
 
-// Le gain en secondes n’a de sens que pour la vitesse (QA Mo B8) : un constat
-// Sécurité, SEO… affiche son niveau d’impact, pas une durée.
-const speedDomain = $derived(domainId === 'performance');
-
+// Aucune durée affichée : le moteur ne mesure pas le gain d’une correction.
 function impactKey(item: Finding): MessageKey {
   if (item.impact >= 3) return 'domaine.impact.level.3';
   if (item.impact === 2) return 'domaine.impact.level.2';
   return 'domaine.impact.level.1';
 }
-
-function secondsOf(item: Finding): number {
-  if (!speedDomain || item.status === 'pass') return 0;
-  const hard = findings.filter(
-    (row) => row.status !== 'pass' && row.severity >= 4,
-  );
-  if (item.severity >= 4) return hard.indexOf(item) === 0 ? 1.1 : 0.7;
-  return 0.3;
-}
-
-function frSec(value: number): string {
-  return formatFixed(value, 1);
-}
-
-const gain = $derived(
-  findings.reduce(
-    (sum, item) => sum + (item.severity >= 4 ? secondsOf(item) : 0),
-    0,
-  ),
-);
-const optN = $derived(findings.filter((item) => item.status !== 'pass').length);
 
 function ladderLabel(id: string): string {
   if (id === letter) return t('domaine.now');
@@ -404,10 +364,6 @@ function seeLabel(n: number): string {
             <li class={`g-${step.toLowerCase()}`} class:now={step === letter} class:goal={step === 'A'} aria-current={step === letter ? 'step' : undefined}><span class="gchip">{step}</span>{ladderLabel(step)}</li>
           {/each}
         </ol>
-        {#if gain > 0}
-          <p class="gain"><span class="v">+{frSec(gain)} s</span><small>{t('domaine.gain.lead')}</small></p>
-          <p class="gnote"><span class="badge b-fix">{t('domaine.gain.opt', { n: optN })}</span> {t('domaine.gain.goal')}</p>
-        {/if}
       </section>
     </div>
   </div>
@@ -442,7 +398,7 @@ function seeLabel(n: number): string {
                 {:else if sev === 'fix'}<span class="badge b-fix">{t('domaine.filter.mod')}</span>
                 {:else}<span class="badge b-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>{t('domaine.filter.ok')}</span>{/if}
                 {#if sev === 'ok'}<span class="imp ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>{t('domaine.impact.ok')}</span>
-                {:else}<span class="imp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg>{speedDomain ? t('domaine.impact.s', { n: frSec(secondsOf(item)) }) : t(impactKey(item))}</span>{/if}
+                {:else}<span class="imp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg>{t(impactKey(item))}</span>{/if}
               </div>
               <h3>{item.title}</h3>
               <p class="cd">{item.why}</p>
