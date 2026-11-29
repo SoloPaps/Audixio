@@ -122,7 +122,7 @@ function blurb(item: CategoryItem): string | null {
   return hubConclusion({
     locked: item.locked,
     score: item.score,
-    summary: hubSummary(item.id, item.score) ?? item.detail,
+    summary: hubSummary(item.id, item.score),
     detail: item.detail,
   });
 }

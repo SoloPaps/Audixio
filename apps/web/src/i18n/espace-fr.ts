@@ -187,7 +187,6 @@ export const espaceFr = {
   'mq.hi.006': 'PRO',
   'mq.hi.007': 'Dernier audit : ',
   'mq.hi.008': '18 mai 2026, 09:15',
-  'mq.hi.009': 'Cycle automatique quotidien',
   'mq.hi.010': 'Synthèse',
   'mq.hi.011': 'B',
   'mq.hi.012': 'Note globale',
