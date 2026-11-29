@@ -1,4 +1,4 @@
-import { decodeEntities } from '../seo/text.js';
+import { collapse, decodeEntities } from '../seo/text.js';
 
 export interface ImageFact {
   page: string;
@@ -11,8 +11,13 @@ export interface ImageFact {
 
 export interface Extracted {
   links: URL[];
+  /** Texte visible de chaque lien (première occurrence), pour dire lequel est cassé. */
+  texts: Map<string, string>;
   images: ImageFact[];
 }
+
+const TEXT_MAX = 80;
+const TEXT_SCAN = 2000;
 
 export interface Tag {
   name: string;
@@ -27,6 +32,7 @@ const SKIP = new Set(['mailto:', 'tel:', 'sms:', 'javascript:', 'data:']);
 export function extractDocument(html: string, pageUrl: URL): Extracted {
   const src = html.replace(/^\uFEFF/, '');
   const links: URL[] = [];
+  const texts = new Map<string, string>();
   const images: ImageFact[] = [];
   const seenLinks = new Set<string>();
   let base = pageUrl;
@@ -96,6 +102,8 @@ export function extractDocument(html: string, pageUrl: URL): Extracted {
       if (!url || seenLinks.has(url.href)) continue;
       seenLinks.add(url.href);
       links.push(url);
+      const text = linkText(src, tag);
+      if (text) texts.set(url.href, text);
       continue;
     }
     if (tag.name === 'img') {
@@ -103,7 +111,7 @@ export function extractDocument(html: string, pageUrl: URL): Extracted {
       picture = null;
     }
   }
-  return { links, images };
+  return { links, texts, images };
 }
 
 /** Adresse http(s) publique, sans fragment. `null` si le lien n’est pas à suivre. */
@@ -199,6 +207,23 @@ function extension(url: URL): string {
   const dot = path.lastIndexOf('.');
   if (dot === -1 || dot < path.lastIndexOf('/')) return '';
   return path.slice(dot + 1);
+}
+
+function linkText(src: string, tag: Tag): string {
+  let text = '';
+  if (!tag.selfClosing) {
+    const rest = src.slice(tag.end, tag.end + TEXT_SCAN);
+    const close = rest.search(/<\/a\s*>/i);
+    const inner = close === -1 ? '' : rest.slice(0, close);
+    text = collapse(inner.replace(/<[^>]*>/g, ' '));
+  }
+  if (!text)
+    text = collapse(
+      tag.attrs.get('aria-label') ?? tag.attrs.get('title') ?? '',
+    );
+  return text.length > TEXT_MAX
+    ? `${text.slice(0, TEXT_MAX - 1).trimEnd()}…`
+    : text;
 }
 
 function skipUntilClose(src: string, from: number, name: string): number {

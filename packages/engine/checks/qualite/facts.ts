@@ -5,6 +5,10 @@ export type LinkOutcome = 'ok' | 'broken' | 'temp' | 'uncertain';
 export interface LinkHit {
   url: string;
   outcome: Exclude<LinkOutcome, 'ok'>;
+  /** Page où le lien a été vu en premier. */
+  from?: string;
+  /** Texte visible du lien, s’il en a un. */
+  text?: string;
 }
 
 export interface ResourceSize {

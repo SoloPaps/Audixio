@@ -44,11 +44,24 @@ async function collect(ctx: CheckContext): Promise<QualityFacts> {
   let horsPortee = 0;
   let robotsBlocked = 0;
   const horsSeen = new Set<string>();
+  const origins = new Map<string, { from: string; text?: string }>();
+  const hit = (url: string, outcome: LinkHit['outcome']): LinkHit => ({
+    url,
+    outcome,
+    ...origins.get(url),
+  });
 
   const takeLinks = (html: string, pageUrl: URL): void => {
     const extracted = extractDocument(html, pageUrl);
     images.push(...extracted.images);
     for (const link of extracted.links) {
+      if (!origins.has(link.href)) {
+        const text = extracted.texts.get(link.href);
+        origins.set(
+          link.href,
+          text ? { from: pageUrl.href, text } : { from: pageUrl.href },
+        );
+      }
       if (link.origin === target.origin) {
         if (!inScope(target, ctx.target.scope, link)) {
           if (!horsSeen.has(link.href)) {
@@ -94,7 +107,7 @@ async function collect(ctx: CheckContext): Promise<QualityFacts> {
     if (noteStop(pull)) break;
     const outcome = classify('internal', pull);
     if (outcome !== 'ok') {
-      internal.push({ url: next.href, outcome });
+      internal.push(hit(next.href, outcome));
       continue;
     }
     if (pull.kind !== 'ok') continue;
@@ -120,7 +133,7 @@ async function collect(ctx: CheckContext): Promise<QualityFacts> {
       const pull = await pullUrl(ctx, file, 'GET');
       if (noteStop(pull)) break;
       const outcome = classify('internal', pull);
-      if (outcome !== 'ok') internal.push({ url: file.href, outcome });
+      if (outcome !== 'ok') internal.push(hit(file.href, outcome));
     }
   }
 
@@ -137,7 +150,7 @@ async function collect(ctx: CheckContext): Promise<QualityFacts> {
       }
       probed += 1;
       const outcome = classify('external', pull);
-      if (outcome !== 'ok') external.push({ url: link.href, outcome });
+      if (outcome !== 'ok') external.push(hit(link.href, outcome));
     }
   } else {
     externalUnchecked += planned.length;
