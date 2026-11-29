@@ -6,6 +6,14 @@ Les originaux fusionnés sont dans l'historique git. Questions encore ouvertes :
 
 ---
 
+## Décisions du 30 novembre 2026 (refonte « loupe à rayons X »)
+
+- **Direction de la refonte** : maquette `v4` validée (accueil clair et calme, instrument sombre et précis, loupe qui montre chaque problème à sa place, animations au défilement).
+- **Police de titre** : **Newsreader** (licence OFL, auto-hébergée) pour les titres. Geist et Geist Mono restent pour l'interface, le texte et le code. Remplace « Geist et Geist Mono seulement » de `design/01-REGLES-STRICTES.md`.
+- **Hub du rapport** : la liste des priorités (TOP 10) s'affiche avec, **à côté**, le détail de la priorité choisie (pourquoi, quoi faire, et la loupe quand la preuve existe). Remplace « TOP 10 titres seuls, pas de priorités détaillées sur le hub ». Les droits ne changent pas : la matrice statut→droits s'applique au détail, et aucun détail sensible ne part dans une vue verrouillée.
+
+---
+
 ## Décisions du 1er novembre 2026
 
 - **Lien de confirmation et de réinitialisation** : valable **15 minutes** (réglage Supabase, 900 secondes). Le site demande toujours un mot de passe d’au moins 10 caractères. Supabase en accepte 8.

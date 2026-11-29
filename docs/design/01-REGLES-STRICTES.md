@@ -16,7 +16,7 @@ Sources :
 
 ## 2. Typographie
 
-- Police : **Geist** et **Geist Mono**, auto-hébergées. Aucune police tierce.
+- Police : **Newsreader** pour les titres ; **Geist** et **Geist Mono** pour l'interface, le texte et le code. Toutes auto-hébergées, aucun service de polices tiers (décision owner du 30/11/2026).
 - Les pages pas encore passées en v6 gardent leurs polices actuelles jusqu'à leur lot. On n'en ajoute pas d'autres.
 
 ## 3. Barre et pied
