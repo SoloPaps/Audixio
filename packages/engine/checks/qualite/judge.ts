@@ -33,6 +33,7 @@ export function judgeLinks(facts: QualityFacts): CheckResult {
     robotsBlocked: data.robotsBlocked,
     horsPortee: data.horsPortee,
     samples: samples(internal, externalBroken, temporary, uncertain),
+    sampleLinks: sampleLinks(internal, externalBroken, temporary, uncertain),
   };
   if (internal.length === 1) {
     return finding(
@@ -410,6 +411,20 @@ function baseMeasured(data: CrawlData): Record<string, unknown> {
     truncated: data.truncated,
     budgetStopped: data.budgetStopped,
   };
+}
+
+/** Mêmes liens que `samples`, avec la page d’origine et le texte du lien. */
+function sampleLinks(
+  ...groups: LinkHit[][]
+): { url: string; from?: string; text?: string }[] {
+  return groups
+    .flat()
+    .slice(0, SAMPLE)
+    .map(({ url, from, text }) => ({
+      url,
+      ...(from ? { from } : {}),
+      ...(text ? { text } : {}),
+    }));
 }
 
 function samples(...groups: LinkHit[][]): string[] {

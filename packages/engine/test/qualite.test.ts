@@ -220,6 +220,22 @@ describe('portée, robots et extraction', () => {
     ]);
   });
 
+  it('garde le texte visible de chaque lien', () => {
+    const extracted = extractDocument(
+      page(
+        '<a href="/rdv"><span>Prendre</span>\n  rendez-vous&nbsp;</a><a href="/x" aria-label="Fermer"><svg></svg></a><a href="/rdv">doublon</a><a href="/long">' +
+          'mot '.repeat(40) +
+          '</a>',
+      ),
+      new URL(`${ORIGIN}/`),
+    );
+    expect(extracted.texts.get(`${ORIGIN}/rdv`)).toBe('Prendre rendez-vous');
+    expect(extracted.texts.get(`${ORIGIN}/x`)).toBe('Fermer');
+    expect(extracted.texts.get(`${ORIGIN}/long`)?.length).toBeLessThanOrEqual(
+      80,
+    );
+  });
+
   it('résout la base et les images modernes', () => {
     const extracted = extractDocument(
       page(
@@ -600,6 +616,10 @@ describe('liens', () => {
     expect(
       one.calls.find((call) => call.href.endsWith('/doc.pdf'))?.method,
     ).toBe('GET');
+    // the report can say which link, and on which page
+    expect(result.measured?.sampleLinks).toEqual([
+      { url: `${ORIGIN}/manquant`, from: `${ORIGIN}/`, text: 'manquant' },
+    ]);
 
     const many = context({
       pages: {
