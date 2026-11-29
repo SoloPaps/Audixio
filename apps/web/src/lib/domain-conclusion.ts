@@ -19,22 +19,15 @@ export function shownConclusion(level: string, text: string): string | null {
   return text;
 }
 
-/** Chapeau du domaine : pas de « trois corrections » sans constat à corriger. */
+/** Chapeau du domaine. Aucun chiffre qui ne vienne d’une mesure. */
 export function domainLede(
-  domainId: string,
   level: string,
-  fixCount: number,
   sentence: string,
   checked?: number,
 ): string | null {
   // Retest C15 : aucun contrôle relevé dans ce domaine, pas de texte de problème.
   if (checked === 0) return shownConclusion(level, t('domaine.nothing'));
-  return shownConclusion(
-    level,
-    domainId === 'performance' && fixCount > 0
-      ? t('domaine.lede.speed')
-      : sentence,
-  );
+  return shownConclusion(level, sentence);
 }
 
 const SUM: Record<string, MessageKey> = {

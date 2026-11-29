@@ -47,28 +47,18 @@ describe('conclusion de domaine', () => {
 });
 
 describe('domainLede (bug #70, #98)', () => {
-  it('ne promet pas de corrections quand il n’y a aucun constat', () => {
-    expect(domainLede('performance', 'improve', 0, 'Phrase réelle.')).toBe(
-      'Phrase réelle.',
-    );
-  });
-  it('garde le texte vitesse quand des corrections existent', () => {
-    expect(domainLede('performance', 'improve', 3, 'Phrase réelle.')).toBe(
-      t('domaine.lede.speed'),
-    );
+  it('vitesse : aucune durée ni nombre de corrections inventés', () => {
+    expect(domainLede('improve', 'Phrase réelle.', 3)).toBe('Phrase réelle.');
   });
   it('reste vide pour un domaine non testé', () => {
-    expect(domainLede('performance', 'untested', 3, 'x')).toBeNull();
+    expect(domainLede('untested', 'x', 3)).toBeNull();
   });
   it('retest C15 : aucun constat relevé, « Rien à signaler »', () => {
-    expect(domainLede('performance', 'improve', 0, 'Phrase réelle.', 0)).toBe(
+    expect(domainLede('improve', 'Phrase réelle.', 0)).toBe(
       t('domaine.nothing'),
     );
     expect(t('domaine.nothing')).toBe('Rien à signaler dans ce domaine.');
-    expect(domainLede('performance', 'improve', 0, 'Phrase réelle.', 2)).toBe(
-      'Phrase réelle.',
-    );
-    expect(domainLede('performance', 'untested', 0, 'x', 0)).toBeNull();
+    expect(domainLede('untested', 'x', 0)).toBeNull();
   });
 });
 

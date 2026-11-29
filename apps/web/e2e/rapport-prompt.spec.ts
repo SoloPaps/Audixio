@@ -108,10 +108,13 @@ test('B8 (bug_c3b0c4d3) : un constat Sécurité n’affiche pas de gain en secon
   }
   await expect(page.locator('.gain')).toHaveCount(0);
 
-  // La vitesse garde son estimation en secondes.
+  // La vitesse non plus : aucune durée n’est mesurée, donc aucune n’est affichée.
   await page.goto(`/rapport/${AUDIT_ID}/domaines/performance?theme=light`);
-  await expect(page.locator('.cst .imp').first()).toHaveText(/Impact ≈ 1,1 s/, {
+  await expect(page.locator('.cst .imp')).toHaveText(['Impact élevé'], {
     timeout: 15_000,
   });
-  await expect(page.locator('.gain')).toBeVisible();
+  await expect(page.locator('.gain')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(
+    /\d\s*s\b|\d secondes|Trois corrections|Vitesse modérée/,
+  );
 });

@@ -1428,31 +1428,6 @@ html.js .r6-dom .ladder.in li.goal .gchip {
 .r6-dom .path.in i {
   transform: scaleX(1);
 }
-.r6-dom .gain {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
-  margin-top: var(--x-s4);
-  padding-top: var(--x-s3);
-  border-top: 1px solid var(--x-soft);
-}
-.r6-dom .gain .v {
-  font-size: clamp(36px, 4.6vw, 46px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--x-primary);
-  line-height: 1;
-}
-.r6-dom .gain small {
-  font-size: 15px;
-  color: var(--x-muted);
-}
-.r6-dom .gnote {
-  margin-top: var(--x-s2);
-  font-size: 15px;
-  color: var(--x-muted);
-}
 .r6-dom .sh2 {
   display: flex;
   flex-wrap: wrap;
