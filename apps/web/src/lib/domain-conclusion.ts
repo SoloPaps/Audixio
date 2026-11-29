@@ -1,4 +1,4 @@
-import { type MessageKey, t } from '../i18n/index.js';
+import { t } from '../i18n/index.js';
 import { domainSentence } from './domains.js';
 import { levelForScore } from './score.js';
 
@@ -19,6 +19,15 @@ export function shownConclusion(level: string, text: string): string | null {
   return text;
 }
 
+export type FindingGroup = 'crit' | 'fix' | 'ok' | 'untested';
+
+/** Groupe d’un constat. Non testé : ni problème, ni correction à demander. */
+export function findingGroup(status: string, severity: number): FindingGroup {
+  if (status === 'untested') return 'untested';
+  if (status === 'pass') return 'ok';
+  return status === 'fail' && severity >= 4 ? 'crit' : 'fix';
+}
+
 /** Chapeau du domaine. Aucun chiffre qui ne vienne d’une mesure. */
 export function domainLede(
   level: string,
@@ -30,20 +39,7 @@ export function domainLede(
   return shownConclusion(level, sentence);
 }
 
-const SUM: Record<string, MessageKey> = {
-  performance: 'hub.sum.performance',
-  seo: 'hub.sum.seo',
-  securite: 'hub.sum.securite',
-  ecologie: 'hub.sum.ecologie',
-  accessibilite: 'hub.sum.accessibilite',
-  qualite: 'hub.sum.qualite',
-  dns_email: 'hub.sum.dns_email',
-};
-
-/** Résumé court d’un domaine sur le hub du rapport. */
-export function hubSummary(id: string, score: number | null): string | null {
-  // #104 : la vie privée suit son vrai niveau, pas un texte « non analysé ».
-  if (id === 'vie_privee') return domainSentence(id, levelForScore(score));
-  const key = SUM[id];
-  return key ? t(key) : null;
+/** Résumé court d’un domaine sur le hub du rapport : il suit la note. */
+export function hubSummary(id: string, score: number | null): string {
+  return domainSentence(id, levelForScore(score));
 }

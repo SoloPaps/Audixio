@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { t } from '../i18n/index.js';
 import {
   domainLede,
+  findingGroup,
   hubConclusion,
   hubSummary,
   shownConclusion,
 } from './domain-conclusion.js';
+import { domainSentence } from './domains.js';
 
 describe('conclusion de domaine', () => {
   it('n’invente pas une conclusion quand le domaine n’est pas testé', () => {
@@ -46,6 +48,18 @@ describe('conclusion de domaine', () => {
   });
 });
 
+describe('findingGroup', () => {
+  it('un contrôle non testé n’est ni un problème ni à corriger', () => {
+    expect(findingGroup('untested', 4)).toBe('untested');
+  });
+  it('classe les constats mesurés', () => {
+    expect(findingGroup('pass', 4)).toBe('ok');
+    expect(findingGroup('fail', 4)).toBe('crit');
+    expect(findingGroup('fail', 2)).toBe('fix');
+    expect(findingGroup('warn', 4)).toBe('fix');
+  });
+});
+
 describe('domainLede (bug #70, #98)', () => {
   it('vitesse : aucune durée ni nombre de corrections inventés', () => {
     expect(domainLede('improve', 'Phrase réelle.', 3)).toBe('Phrase réelle.');
@@ -68,6 +82,11 @@ describe('hubSummary (bug #104)', () => {
     expect(hubSummary('vie_privee', 80)).toBe(t('domain.vie_privee.good'));
   });
   it('garde les résumés des autres domaines', () => {
-    expect(hubSummary('seo', 70)).toBe(t('hub.sum.seo'));
+    expect(hubSummary('seo', 70)).toBe(t('domain.seo.improve'));
+  });
+  it('le résumé suit la note : 0 ne dit pas « erreurs faciles »', () => {
+    expect(hubSummary('qualite', 0)).toBe(domainSentence('qualite', 'problem'));
+    expect(hubSummary('qualite', 95)).toBe(domainSentence('qualite', 'good'));
+    expect(hubSummary('qualite', 0)).not.toBe(hubSummary('qualite', 95));
   });
 });

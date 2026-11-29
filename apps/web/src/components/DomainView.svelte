@@ -8,7 +8,11 @@ import { requestBriefExport, saveBriefExport } from '../lib/brief-fetch.js';
 import { browserClient, currentSession } from '../lib/browser-session.js';
 import type { CategoryItem } from '../lib/categories.js';
 import { copyText } from '../lib/clipboard.js';
-import { domainLede, shownConclusion } from '../lib/domain-conclusion.js';
+import {
+  domainLede,
+  findingGroup,
+  shownConclusion,
+} from '../lib/domain-conclusion.js';
 import {
   domainPager,
   domainSentence,
@@ -47,7 +51,7 @@ let { auditId, domainId, host, verified, score, findings, items }: Props =
 
 type Filter = 'all' | 'crit' | 'fix' | 'ok';
 type Choice = 'none' | 'chk' | 'fix';
-type Sev = 'crit' | 'fix' | 'ok';
+type Sev = 'crit' | 'fix' | 'ok' | 'untested';
 
 let root: HTMLElement | undefined = $state();
 let filter = $state<Filter>('all');
@@ -85,9 +89,7 @@ const next = $derived(items.find((item) => item.id === nextId));
 const hubHref = $derived(reportHref(auditId));
 
 function sevOf(item: Finding): Sev {
-  if (item.status === 'pass') return 'ok';
-  if (item.status === 'fail' && item.severity >= 4) return 'crit';
-  return 'fix';
+  return findingGroup(item.status, item.severity);
 }
 async function loadChoices(): Promise<void> {
   const session = await currentSession();
@@ -144,7 +146,8 @@ function choiceOf(item: Finding): Choice {
 function rankOf(sev: Sev): number {
   if (sev === 'crit') return 0;
   if (sev === 'fix') return 1;
-  return 2;
+  if (sev === 'ok') return 2;
+  return 3;
 }
 
 const counted = $derived({
@@ -161,7 +164,9 @@ const shown = $derived(
       (a, b) => (rankOf(sevOf(a)) - rankOf(sevOf(b))) * (sortDesc ? 1 : -1),
     ),
 );
-const actionable = $derived(findings.filter((item) => sevOf(item) !== 'ok'));
+const actionable = $derived(
+  findings.filter((item) => sevOf(item) === 'crit' || sevOf(item) === 'fix'),
+);
 const fixN = $derived(
   actionable.filter((item) => choiceOf(item) === 'fix').length,
 );
@@ -352,7 +357,7 @@ function seeLabel(n: number): string {
         <h1>{title}<span class="q">{t('domaine.q')}</span></h1>
         {#if lede}<p class="lede">{lede}</p>{/if}
         <div class="hacts">
-          <a class="btn btn-primary" href="#constats">{seeLabel(findings.length)}</a>
+          {#if findings.length > 0}<a class="btn btn-primary" href="#constats">{seeLabel(findings.length)}</a>{/if}
           <a class="btn btn-ghost" href="#prompt">{t('domaine.prepare')}</a>
         </div>
       </div>
@@ -394,10 +399,12 @@ function seeLabel(n: number): string {
             {@const sev = sevOf(item)}
             <li class="cst card rv" id={`finding-${item.id}`} data-sev={sev} style={`--i:${index}`}>
               <div class="cst-h">
-                {#if sev === 'crit'}<span class="badge b-crit">{t('domaine.filter.crit')}</span>
+                {#if sev === 'untested'}<span class="badge">{t('hub.untested')}</span>
+                {:else if sev === 'crit'}<span class="badge b-crit">{t('domaine.filter.crit')}</span>
                 {:else if sev === 'fix'}<span class="badge b-fix">{t('domaine.filter.mod')}</span>
                 {:else}<span class="badge b-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>{t('domaine.filter.ok')}</span>{/if}
-                {#if sev === 'ok'}<span class="imp ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>{t('domaine.impact.ok')}</span>
+                {#if sev === 'untested'}{''}
+                {:else if sev === 'ok'}<span class="imp ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>{t('domaine.impact.ok')}</span>
                 {:else}<span class="imp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg>{t(impactKey(item))}</span>{/if}
               </div>
               <h3>{item.title}</h3>
@@ -409,7 +416,7 @@ function seeLabel(n: number): string {
                 </details>
               {/if}
               <div class="cst-f">
-                {#if sev !== 'ok'}
+                {#if sev === 'crit' || sev === 'fix'}
                   <fieldset class="choice">
                     <legend class="sr-only">{t('domaine.choice', { title: item.title })}</legend>
                     <div class="seg sm"><span class="ind" aria-hidden="true"></span>
@@ -421,15 +428,15 @@ function seeLabel(n: number): string {
                 {/if}
                 <div class="cst-a">
                   <button type="button" class="det" aria-expanded={open[item.id] ? 'true' : 'false'} aria-controls={`d-${item.id}`} onclick={() => { open = { ...open, [item.id]: !open[item.id] }; }}>{t('domaine.details')} {@render chev()}</button>
-                  {#if sev !== 'ok' && (item.actionHref || item.code)}<a class="btn btn-primary btn-sm" href={item.actionHref ?? detailHref(auditId, item.id)}>{t('domaine.fix.link')}</a>
-                  {:else if sev !== 'ok'}<span class="soon">{t('domaine.soon')}</span>{/if}
+                  {#if sev !== 'ok' && (item.actionHref || (sev !== 'untested' && item.code))}<a class="btn btn-primary btn-sm" href={item.actionHref ?? detailHref(auditId, item.id)}>{t('domaine.fix.link')}</a>
+                  {:else if sev === 'crit' || sev === 'fix'}<span class="soon">{t('domaine.soon')}</span>{/if}
                 </div>
               </div>
               <div class="acc" class:open={open[item.id]} id={`d-${item.id}`}><div><div class="acc-in"><p class="al">{sev === 'ok' ? t('domaine.observe') : t('domaine.actions')}</p><ul>{#each item.steps as step, stepIndex (step + String(stepIndex))}<li><InlineCode text={step} />{#if item.snippets?.[stepIndex]}<pre class="step-code"><code>{item.snippets[stepIndex]}</code></pre>{/if}</li>{/each}</ul></div></div></div>
             </li>
           {/each}
         </ol>
-        <p class="empty card" hidden={shown.length > 0}>{findings.length === 0 ? t('domaine.nothing') : t('domaine.empty')}</p>
+        <p class="empty card" hidden={shown.length > 0}>{findings.length > 0 ? t('domaine.empty') : measured ? t('domaine.nothing') : t('hub.untested')}</p>
       </div>
       <aside class="card pp" id="prompt" aria-labelledby="pt">
         <div class="ph"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/></svg></span><h2 id="pt">{t('domaine.prompt.title')}</h2></div>
