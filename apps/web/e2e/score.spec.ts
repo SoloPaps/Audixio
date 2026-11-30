@@ -19,6 +19,25 @@ async function fits(page: Page): Promise<boolean> {
 }
 
 async function expectNoViolations(page: Page): Promise<void> {
+  // Comme hub-maquette : axe lit les couleurs après les entrées (détail de priorité, révélations).
+  await page.evaluate(async () => {
+    const doc = (
+      globalThis as unknown as {
+        document: {
+          getAnimations: () => Array<{
+            effect: { getTiming: () => { iterations: number } } | null;
+            finished: Promise<unknown>;
+          }>;
+        };
+      }
+    ).document;
+    const pending = doc
+      .getAnimations()
+      .filter((item) =>
+        Number.isFinite(item.effect?.getTiming().iterations ?? 1),
+      );
+    await Promise.all(pending.map((item) => item.finished));
+  });
   const results = await new AxeBuilder({ page }).analyze();
   expect(
     results.violations,

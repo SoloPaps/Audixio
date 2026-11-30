@@ -1,0 +1,386 @@
+/* Rapport v4 (étape 4) : verdict en tête, TOP 10 + détail de la priorité, titres Newsreader.
+ * Partagé par /rapport et le lien public ; chargé après hub-v6 / public-hub-v6. */
+/* Langage de l’accueil v4 : titres Newsreader, ombre empilée, filets fins, entrées sobres. */
+.loupe.loupe.loupe h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+/* Doublé : passe devant .sp .score-page .reading h2 (lien public). */
+.loupe.loupe .sec-h h2,
+.loupe.loupe .note-txt h2 {
+  font: 400 clamp(1.9rem, 3.6vw, 2.75rem) / 1.06 var(--serif);
+  letter-spacing: -0.025em;
+}
+.loupe .verdict-top {
+  margin: 1.1rem 0 0;
+  max-width: 36ch;
+  font: 400 clamp(1.3rem, 2.6vw, 1.9rem) / 1.25 var(--serif);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.loupe .verdict-top span {
+  display: block;
+  margin-bottom: 0.45rem;
+  font: 600 0.72rem / 1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.loupe .board {
+  display: grid;
+  gap: 1.25rem;
+}
+.loupe .tops {
+  list-style: none;
+  margin: 0;
+  padding: 0.375rem;
+  background: var(--surf);
+  border-radius: 18px;
+  box-shadow: var(--sh-stack);
+}
+.loupe .prow + .prow {
+  border-top: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+}
+.loupe .top-b {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.8rem 0.9rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+.loupe .top-b::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--beam);
+  transform: scaleY(0);
+  transition: transform 0.35s var(--ease);
+}
+.loupe .top-b:hover,
+.loupe .prow.hl .top-b {
+  background: color-mix(in oklab, var(--beam) 5%, transparent);
+}
+.loupe .top-b[aria-expanded="true"] {
+  background: var(--surf-2);
+}
+/* Pastilles sur fond teinté : texte un cran plus foncé pour garder 4,5:1 (rapport et lien public). */
+.loupe .tops .top-b .st-crit,
+.loupe .pd .pd-sev .st-crit {
+  color: color-mix(in oklab, var(--find) 78%, var(--ink));
+}
+.loupe .top-b[aria-expanded="true"]::before {
+  transform: scaleY(1);
+}
+.loupe .top-b:focus-visible,
+.loupe .seg button:focus-visible,
+.loupe .pd-go:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.loupe .top-n {
+  flex: none;
+  width: 1.75rem;
+  font: 500 0.8rem / 1 var(--mono);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.loupe .top-t {
+  flex: 1 1 11rem;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.loupe .top-t small {
+  display: block;
+  margin-top: 0.2rem;
+  font: 500 0.74rem / 1.3 var(--mono);
+  color: var(--ink-3);
+}
+.loupe .top-b .st {
+  flex: none;
+}
+.loupe .pd {
+  padding: 1.5rem 1.5rem 1.4rem;
+  background: var(--surf);
+  border-radius: 18px;
+  box-shadow: var(--sh-stack);
+  animation: loupe-pd-in 0.5s var(--ease) both;
+  min-width: 0;
+}
+.loupe .prow .pd {
+  margin: 0.25rem 0.25rem 0.6rem;
+  padding: 1.1rem 1rem 1rem;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* Sous la ligne (mobile), titre et pastille sont déjà juste au-dessus : le titre reste pour les lecteurs d’écran. */
+.loupe .prow .pd h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.loupe .prow .pd-sev {
+  display: none;
+}
+.loupe .prow .pd .seg {
+  display: flex;
+  margin-top: 0;
+}
+.loupe .prow .pd .seg button {
+  flex: 1;
+}
+@keyframes loupe-pd-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.loupe .pd-k {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  font: 500 0.74rem / 1.3 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+.loupe .pd h3 {
+  margin: 0;
+  font: 400 clamp(1.35rem, 2.2vw, 1.75rem) / 1.2 var(--serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.loupe .pd-sev {
+  margin: 0.75rem 0 0;
+}
+.loupe .seg {
+  display: inline-flex;
+  margin-top: 1rem;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surf-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.loupe .seg button {
+  min-height: 32px;
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink-2);
+  font: 500 0.84rem / 1.2 var(--sans);
+  cursor: pointer;
+  transition:
+    background 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.loupe .seg button[aria-pressed="true"] {
+  background: var(--surf);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line-2);
+}
+.loupe .pd-body {
+  margin-top: 1.1rem;
+  animation: loupe-pd-in 0.4s var(--ease) both;
+}
+.loupe .pd-why {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.loupe .pd-dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.loupe .pd-dl div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.loupe .pd-dl dt {
+  font-size: 0.86rem;
+  color: var(--ink-3);
+}
+.loupe .pd-dl dd {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+.loupe .pd-l {
+  margin: 0 0 0.5rem;
+  font: 600 0.72rem / 1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.loupe .pd-steps {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.loupe .pd-steps pre {
+  max-width: 100%;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--surf-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 0.8rem / 1.5 var(--mono);
+}
+.loupe .pd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: baseline;
+  margin: 1rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-3);
+}
+.loupe .pd-meta code {
+  font: 0.8rem var(--mono);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.loupe .pd-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  font-weight: 600;
+  color: var(--beam);
+  text-decoration: none;
+}
+.loupe .pd-go:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.loupe .pd-go svg,
+.loupe .pd-lock svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s var(--ease);
+}
+.loupe .pd-go:hover svg {
+  transform: translateX(3px);
+}
+.loupe .pd-lock {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 1rem 0 0;
+  color: var(--ink-2);
+}
+.loupe .pd-lock svg {
+  margin-top: 0.2rem;
+}
+.loupe .board-pick,
+.loupe .board-empty {
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px dashed var(--line-2);
+  border-radius: 18px;
+  color: var(--ink-2);
+}
+.loupe.loupe.loupe .verdict-top {
+  color: var(--ink);
+  line-height: 1.25;
+}
+.loupe.loupe.loupe .pd-why,
+.loupe.loupe.loupe .pd-steps li {
+  color: var(--ink);
+}
+@media (min-width: 900px) {
+  .loupe .board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .loupe .board-side {
+    position: sticky;
+    top: calc(var(--hh, 64px) + 1rem);
+  }
+}
+@media (max-width: 520px) {
+  .loupe .top-b {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+  .loupe .top-t {
+    flex-basis: calc(100% - 2.75rem);
+  }
+  .loupe .top-b .st {
+    margin-left: 2.625rem;
+  }
+  .loupe .pd-dl div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loupe .pd,
+  .loupe .pd-body {
+    animation: none;
+  }
+  .loupe .top-b,
+  .loupe .top-b::before,
+  .loupe .seg button,
+  .loupe .pd-go svg {
+    transition: none;
+  }
+}
+@media print {
+  .loupe .board {
+    display: block;
+  }
+  .loupe .board-side {
+    position: static;
+    margin-top: 1rem;
+  }
+  .loupe .tops,
+  .loupe .pd {
+    box-shadow: none;
+    border: 1px solid var(--line);
+    animation: none;
+    break-inside: avoid;
+  }
+  .loupe .seg {
+    display: none;
+  }
+}

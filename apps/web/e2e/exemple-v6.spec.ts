@@ -27,7 +27,10 @@ test.describe('/exemple-rapport v6', () => {
         'exemple',
       );
       await expect(page.locator('html')).toHaveAttribute('data-v6', '');
-      expect(await css(page.locator('h1'), 'fontFamily')).toMatch(/^"?Geist/);
+      // Titres Newsreader depuis la refonte v4 (étape 4).
+      expect(await css(page.locator('h1'), 'fontFamily')).toMatch(
+        /^"?Newsreader/,
+      );
       // Encre et cartes = jetons v6 du thème (plus #1e2a55 ni #ede8f5).
       const ink = await css(main, 'color');
       expect(ink).not.toBe('rgb(30, 42, 85)');

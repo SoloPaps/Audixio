@@ -386,6 +386,8 @@ test('parcours accueil, connexion, progression, rapport et sites', async ({
       name: 'Audit de exemple.fr',
     }),
   ).toBeVisible();
+  // La rose compte jusqu’à la note quand elle entre à l’écran ; le verdict et le TOP 10 passent devant.
+  await page.locator('#rose').scrollIntoViewIfNeeded();
   await expect(page.getByText('72/100').first()).toBeVisible();
   await expect(page.getByRole('link', { name: /^Sécurité/ })).toBeVisible();
   await page.getByRole('link', { name: /^Sécurité/ }).click();
@@ -578,6 +580,8 @@ test('le rapport donne la note, trois priorités et le pont vers le brief', asyn
     storage.setItem('audixio-auth', JSON.stringify(value));
   }, session);
   await page.goto(`/rapport/${AUDIT_ID}`);
+  // La rose compte jusqu’à la note quand elle entre à l’écran ; le verdict et le TOP 10 passent devant.
+  await page.locator('#rose').scrollIntoViewIfNeeded();
   await expect(page.getByText('72/100').first()).toBeVisible();
   const section = page.getByRole('region', { name: 'Priorités' });
   await expect(section).toBeVisible();

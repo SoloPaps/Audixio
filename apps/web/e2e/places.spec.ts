@@ -265,6 +265,8 @@ test('la confirmation affiche la note et le score à part', async ({ page }) => 
   await expect(
     page.getByText('Ce score reste en dehors du score global.'),
   ).toBeVisible();
+  // La rose compte jusqu’à la note quand elle entre à l’écran ; le verdict et le TOP 10 passent devant.
+  await page.locator('#rose').scrollIntoViewIfNeeded();
   await expect(page.getByText('72/100').first()).toBeVisible();
   await expect(page.getByText('92/100')).toHaveCount(0);
   await settleFiniteAnimations(page);
