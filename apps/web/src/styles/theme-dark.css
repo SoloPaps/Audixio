@@ -201,6 +201,7 @@ html[data-theme="dark"] {
     --on-find: var(--d-vonfind);
     --on-ok: var(--d-vonok);
     --shadow: 0 30px 60px -30px var(--d-vksh);
+    --sh-stack: 0 0 0 1px var(--line), 0 36px 72px -32px var(--d-vksh);
     --bar: var(--d-vbg);
   }
 
