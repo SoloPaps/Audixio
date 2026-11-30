@@ -28,7 +28,7 @@ export const accueilFr = {
   'ac.demo.look': 'La loupe',
   'ac.demo.why': 'Pourquoi',
   'ac.demo.fix': 'Quoi faire',
-  'ac.demo.copy': 'Copier pour mon développeur',
+  'ac.demo.copy': 'Copier ce point',
   'ac.demo.copied': 'Copié',
   'ac.demo.copyfail': 'Copie impossible ici',
   'ac.demo.preview': 'Aperçu reconstitué',
@@ -108,11 +108,11 @@ export const accueilFr = {
     'Il vérifie les liens, le code et ce que voit Google, entre autres.',
   'ac.s3.h': 'Vous savez quoi faire',
   'ac.s3.p':
-    'Chaque point dit pourquoi il compte et comment le corriger. Les urgences d’abord.',
+    'Chaque point dit ce qui ne va pas et pourquoi il compte, les urgences d’abord. Les corrections propres à votre site demandent un compte et un site vérifié.',
 
   'ac.rep.h': 'Une phrase pour vous. Le détail pour votre développeur.',
   'ac.rep.p':
-    'Le même rapport parle à tout le monde. Changez de lecture d’un clic, sans perdre le fil.',
+    'Le problème dit simplement, puis le détail technique. Sur cet exemple, changez de lecture d’un clic.',
   'ac.rep.who': 'Choisissez qui lit le rapport.',
   'ac.rep.switch': 'Lecture du rapport',
   'ac.rep.plain': 'Pour vous',
@@ -150,14 +150,14 @@ export const accueilFr = {
   'ac.dom.partial': 'Mesure automatique, partielle',
   'ac.dom.locked': 'Verrouillé tant que le site n’est pas vérifié',
 
-  'ac.pro.h': 'Pour les pros : de quoi transmettre, et de quoi suivre.',
+  'ac.pro.h': 'Pour les pros : de quoi transmettre, et de quoi retrouver.',
   'ac.pro.p':
     'Un compte gratuit donne un rapport à exporter et un brief partiel. Prouvez que le site est le vôtre : le rapport et le brief deviennent complets.',
   'ac.pro.f1': 'Rapport à transmettre',
   'ac.pro.f1.p': 'Un export à envoyer à un client ou à un collègue.',
   'ac.pro.f2': 'Brief de correction',
   'ac.pro.f2.p': 'La liste des corrections, écrite pour celui qui les fera.',
-  'ac.pro.f3': 'Vos sites suivis',
+  'ac.pro.f3': 'Vos sites enregistrés',
   'ac.pro.f3.p': 'Deux sites avec un compte gratuit, et leur dernier rapport.',
   'ac.pro.f4': 'Propriété vérifiée',
   'ac.pro.f4.p': 'Elle ouvre les domaines sensibles et le brief complet.',
@@ -180,7 +180,7 @@ export const accueilFr = {
   'ac.faq.method': 'Lire la méthode',
   'ac.faq.q1': 'L’analyse est-elle gratuite ?',
   'ac.faq.a1':
-    'Oui. Vous pouvez analyser une page sans créer de compte. Un compte gratuit ajoute l’export et le suivi de deux sites.',
+    'Oui. Vous pouvez analyser une page sans créer de compte. Un compte gratuit ajoute l’export et garde le dernier rapport de deux sites au plus.',
   'ac.faq.q2': 'Faut-il des connaissances techniques ?',
   'ac.faq.a2':
     'Non. Chaque point est expliqué en français simple. Le détail technique reste disponible pour la personne qui fera la correction.',
@@ -189,10 +189,10 @@ export const accueilFr = {
     'Certaines vérifications dépendent d’outils extérieurs. Quand l’un d’eux ne répond pas, Audixio le dit plutôt que d’inventer un résultat.',
   'ac.faq.q4': 'Pourquoi trois domaines sont-ils verrouillés ?',
   'ac.faq.a4':
-    'La sécurité, la vie privée et le DNS touchent à des détails sensibles. Ils s’ouvrent quand vous prouvez que le site est le vôtre.',
+    'La sécurité, la vie privée et le DNS touchent à des détails sensibles. Ils s’ouvrent avec un compte, quand vous prouvez que le site est le vôtre.',
   'ac.faq.q5': 'Audixio modifie-t-il mon site ?',
   'ac.faq.a5':
-    'Non. Audixio lit votre page comme le ferait un visiteur. Il ne change rien sur votre site.',
+    'Non. Il ne change rien sur votre site. Par défaut, l’analyse est passive : elle lit la page sans rien y soumettre.',
   'ac.faq.robot': 'Ce que lit le robot',
 
   'ac.end.h': 'Voyez ce qui cloche sur votre site.',

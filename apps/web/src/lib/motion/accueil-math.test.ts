@@ -5,6 +5,7 @@ import {
   hitIndex,
   inkCount,
   isoFigure,
+  lensCenter,
   lensRadius,
   nextIndex,
   nudge,
@@ -57,6 +58,24 @@ describe('loupe : rayon', () => {
   });
 });
 
+describe('loupe : disque dans l’aperçu', () => {
+  const stage = { w: 568, h: 564 };
+  it('ramène le disque coupé au bord droit, anneau compris', () => {
+    const c = lensCenter({ x: 420, y: 240, w: 100, h: 40 }, 100, stage);
+    expect(c).toEqual({ x: 568 - 100 - 7, y: 260 });
+  });
+  it('en haut, ne descend pas au point de perdre la cible', () => {
+    const b = { x: 10, y: 8, w: 210, h: 28 };
+    const c = lensCenter(b, 123, stage);
+    expect(c.x).toBe(130);
+    expect(Math.hypot(b.w / 2 + 15, c.y - b.y)).toBeLessThanOrEqual(123.001);
+    expect(c.y).toBeGreaterThan(22);
+  });
+  it('centre un disque plus large que l’aperçu', () => {
+    expect(lensCenter({ x: 0, y: 0, w: 20, h: 20 }, 400, stage).x).toBe(284);
+  });
+});
+
 describe('loupe : bulle', () => {
   const stage = { w: 600, h: 400 };
   const size = { w: 200, h: 60 };
@@ -71,6 +90,24 @@ describe('loupe : bulle', () => {
   it('passe au-dessus près du bas', () => {
     const p = calloutAt({ x: 100, y: 360, r: 40 }, size, stage);
     expect(p.y).toBe(360 - 40 - 60 - 8);
+  });
+  it('ne masque pas le titre, pour les positions mesurées à 1440 px', () => {
+    const screen = { w: 568, h: 564 };
+    const title = { x: 22, y: 151, w: 302, h: 69 };
+    const bubble = { w: 236, h: 52 };
+    for (const aim of [
+      { x: 497, y: 97, r: 63 },
+      { x: 130, y: 70, r: 123 },
+      { x: 432, y: 60, r: 128 },
+    ]) {
+      const p = calloutAt(aim, bubble, screen, title);
+      const hit =
+        p.x < title.x + title.w &&
+        p.x + bubble.w > title.x &&
+        p.y < title.y + title.h &&
+        p.y + bubble.h > title.y;
+      expect(hit).toBe(false);
+    }
   });
   it('reste dans l’aperçu, même sur un très petit écran', () => {
     const p = calloutAt(

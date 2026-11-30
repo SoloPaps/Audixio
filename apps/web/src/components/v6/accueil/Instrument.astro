@@ -62,7 +62,7 @@ const side = [
             </li>
           ))}
         </ol>
-        <div class="insp" id="insp" aria-live="polite">
+        <div class="insp" id="insp" aria-live="off">
           {F.map((f, i) => (
             <div class="insp-p" data-i={i} hidden={i !== 0}>
               <p class="insp-t">{f.title}</p>

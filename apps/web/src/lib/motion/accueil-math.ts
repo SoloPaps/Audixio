@@ -55,19 +55,43 @@ export interface Aim {
   full?: boolean;
 }
 
-/** Position de la bulle : en bas à droite de la loupe, sinon à côté, toujours dans l’aperçu. */
+/**
+ * Centre de la loupe : le disque (anneau de 6 px compris) reste dans l’aperçu.
+ * En hauteur, il ne s’écarte pas au point de découvrir la cible (onglet tout en haut).
+ */
+export function lensCenter(
+  b: Box,
+  r: number,
+  stage: Size,
+): { x: number; y: number } {
+  const cx = b.x + b.w / 2;
+  const cy = b.y + b.h / 2;
+  const m = r + 7;
+  const inside = (v: number, max: number): number =>
+    max < m * 2 ? max / 2 : clamp(v, m, max - m);
+  const x = inside(cx, stage.w);
+  const half = Math.min(r, b.w / 2 + Math.abs(x - cx));
+  const reach = Math.max(0, Math.sqrt(r * r - half * half) - b.h / 2);
+  return { x, y: clamp(inside(cy, stage.h), cy - reach, cy + reach) };
+}
+
+/**
+ * Position de la bulle, toujours dans l’aperçu : en bas à droite de la loupe,
+ * sinon à côté ; `avoid` (le titre de l’exemple) n’est jamais masqué s’il reste une place.
+ */
 export function calloutAt(
   p: Aim,
   size: Size,
   stage: Size,
+  avoid?: Box | null,
 ): { x: number; y: number } {
+  const d = p.r * 0.72;
   let x: number;
   let y: number;
   if (p.full) {
     x = (stage.w - size.w) / 2;
     y = stage.h - size.h - 18;
   } else {
-    const d = p.r * 0.72;
     x = p.x + d + 10;
     y = p.y + d - 6;
     if (x + size.w > stage.w - 10) x = p.x - d - size.w - 10;
@@ -75,10 +99,25 @@ export function calloutAt(
     if (y + size.h > stage.h - 10) y = p.y - p.r - size.h - 8;
     if (y < 10) y = p.y + p.r + 8;
   }
-  return {
-    x: Math.max(8, Math.min(x, stage.w - size.w - 8)),
-    y: Math.max(8, Math.min(y, stage.h - size.h - 8)),
-  };
+  const fit = (px: number, py: number) => ({
+    x: Math.max(8, Math.min(px, stage.w - size.w - 8)),
+    y: Math.max(8, Math.min(py, stage.h - size.h - 8)),
+  });
+  const first = fit(x, y);
+  if (!avoid) return first;
+  const clear = (q: { x: number; y: number }): boolean =>
+    q.x >= avoid.x + avoid.w ||
+    q.x + size.w <= avoid.x ||
+    q.y >= avoid.y + avoid.h + 4 ||
+    q.y + size.h <= avoid.y - 4;
+  const places = [
+    first,
+    fit(x, p.y + p.r + 12),
+    fit(x, avoid.y + avoid.h + 10),
+    fit(x, avoid.y - size.h - 10),
+    fit(x, stage.h),
+  ];
+  return places.find(clear) ?? first;
 }
 
 /** Point suivant parmi les visibles ; reboucle ; -1 s’il n’y en a aucun. */

@@ -9,6 +9,7 @@ import {
   calloutAt,
   hitIndex,
   inkCount,
+  lensCenter,
   lensRadius,
   nextIndex,
   nudge,
@@ -61,6 +62,7 @@ function initInstrument(demo: HTMLElement): Off {
   const app = one('[data-app]', demo);
   const scr = one('.screen', app);
   const xr = one('.xray', scr);
+  const title = scr.querySelector<HTMLElement>('.fs-h');
   const rowsEl = one('.rows', app);
   const rows = all<HTMLLIElement>('li', rowsEl);
   const btns = all<HTMLButtonElement>('.row', rowsEl);
@@ -110,11 +112,10 @@ function initInstrument(demo: HTMLElement): Off {
       setLens(W() / 2, H() / 2, Math.hypot(W(), H()));
       return { x: W() / 2, y: H() - 70, r: 0, full: true };
     }
-    const cx = b.x + b.w / 2;
-    const cy = b.y + b.h / 2;
     const r = lensRadius(b.w, b.h, W());
-    setLens(cx, cy, r);
-    return { x: cx, y: cy, r };
+    const c = lensCenter(b, r, { w: W(), h: H() });
+    setLens(c.x, c.y, r);
+    return { ...c, r };
   }
 
   function hideCalls(): void {
@@ -130,6 +131,7 @@ function initInstrument(demo: HTMLElement): Off {
         p,
         { w: call.offsetWidth, h: call.offsetHeight },
         { w: W(), h: H() },
+        title && boxIn(title, scr),
       );
       call.style.left = `${at.x}px`;
       call.style.top = `${at.y}px`;
@@ -179,8 +181,14 @@ function initInstrument(demo: HTMLElement): Off {
     }, 6000);
   }
 
+  // Annoncé seulement après une action : le défilement automatique reste muet.
+  const announce = (live: boolean): void => {
+    one('.insp', app).setAttribute('aria-live', live ? 'polite' : 'off');
+  };
+
   function freeze(): void {
     touched = true;
+    announce(true);
     stop();
     stopCycle();
     showAll();
@@ -214,7 +222,10 @@ function initInstrument(demo: HTMLElement): Off {
     for (const i of [1, 2, 0, 3]) {
       if (id !== token) return;
       const b = box(i);
-      if (b) setLens(b.x + b.w / 2, b.y + b.h / 2, 52);
+      if (b) {
+        const c = lensCenter(b, 52, { w: W(), h: H() });
+        setLens(c.x, c.y, 52);
+      }
       await wait(820);
       if (id !== token) return;
       rows[i]?.classList.add('in');
@@ -256,6 +267,7 @@ function initInstrument(demo: HTMLElement): Off {
     offs.push(
       on(replay, 'click', () => {
         touched = false;
+        announce(false);
         for (const r of rows) r.hidden = false;
         segs.forEach((x, k) => {
           x.setAttribute('aria-pressed', String(k === 0));
