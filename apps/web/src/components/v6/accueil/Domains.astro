@@ -5,13 +5,38 @@ import { t } from '../../../i18n/index.js';
 type Right = 'open' | 'partial' | 'locked';
 const doms: { icon: string; h: string; p: string; right: Right }[] = [
   { icon: 'lp-ref', h: t('ac.dom.seo'), p: t('ac.dom.seo.p'), right: 'open' },
-  { icon: 'lp-perf', h: t('ac.dom.perf'), p: t('ac.dom.perf.p'), right: 'open' },
-  { icon: 'lp-a11y', h: t('ac.dom.a11y'), p: t('ac.dom.a11y.p'), right: 'partial' },
+  {
+    icon: 'lp-perf',
+    h: t('ac.dom.perf'),
+    p: t('ac.dom.perf.p'),
+    right: 'open',
+  },
+  {
+    icon: 'lp-a11y',
+    h: t('ac.dom.a11y'),
+    p: t('ac.dom.a11y.p'),
+    right: 'partial',
+  },
   { icon: 'lp-sec', h: t('ac.dom.sec'), p: t('ac.dom.sec.p'), right: 'locked' },
-  { icon: 'lp-priv', h: t('ac.dom.priv'), p: t('ac.dom.priv.p'), right: 'locked' },
-  { icon: 'lp-code', h: t('ac.dom.tech'), p: t('ac.dom.tech.p'), right: 'open' },
+  {
+    icon: 'lp-priv',
+    h: t('ac.dom.priv'),
+    p: t('ac.dom.priv.p'),
+    right: 'locked',
+  },
+  {
+    icon: 'lp-code',
+    h: t('ac.dom.tech'),
+    p: t('ac.dom.tech.p'),
+    right: 'open',
+  },
   { icon: 'lp-eco', h: t('ac.dom.eco'), p: t('ac.dom.eco.p'), right: 'open' },
-  { icon: 'lp-mail', h: t('ac.dom.dns'), p: t('ac.dom.dns.p'), right: 'locked' },
+  {
+    icon: 'lp-mail',
+    h: t('ac.dom.dns'),
+    p: t('ac.dom.dns.p'),
+    right: 'locked',
+  },
 ];
 const label: Record<Right, string> = {
   open: t('ac.dom.open'),
