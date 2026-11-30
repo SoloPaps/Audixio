@@ -171,10 +171,11 @@
   }
 }
 .ex h1 {
-  font-size: clamp(32px, 5vw, 52px);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-  font-weight: 800;
+  font-family: var(--serif);
+  font-size: clamp(34px, 5.4vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: 400;
   margin: var(--x-s2) 0 var(--x-s3);
   max-width: 20ch;
 }
@@ -276,10 +277,11 @@
   color: var(--beam);
 }
 .ex h2.sec {
-  font-size: clamp(24px, 3vw, 32px);
+  font-family: var(--serif);
+  font-size: clamp(26px, 3.3vw, 36px);
   letter-spacing: -0.025em;
-  line-height: 1.2;
-  font-weight: 800;
+  line-height: 1.12;
+  font-weight: 400;
   margin: 10px 0 14px;
   max-width: 28ch;
 }
@@ -1602,7 +1604,9 @@
   color: transparent;
 }
 .ex .lvh h2 {
-  font-size: clamp(26px, 3.2vw, 36px);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(28px, 3.4vw, 40px);
   letter-spacing: -0.03em;
   line-height: 1.15;
   margin: 6px 0 8px;

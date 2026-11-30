@@ -112,7 +112,7 @@ export const accueilFr = {
 
   'ac.rep.h': 'Une phrase pour vous. Le détail pour votre développeur.',
   'ac.rep.p':
-    'Le problème dit simplement, puis le détail technique. Sur cet exemple, changez de lecture d’un clic.',
+    'Le problème dit simplement, puis le détail technique. Dans votre rapport aussi, chaque priorité se lit des deux façons.',
   'ac.rep.who': 'Choisissez qui lit le rapport.',
   'ac.rep.switch': 'Lecture du rapport',
   'ac.rep.plain': 'Pour vous',

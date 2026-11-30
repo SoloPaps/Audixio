@@ -17,6 +17,11 @@ import {
 } from '../lib/hub-view.js';
 import { linkPins, revealAll } from '../lib/motion.js';
 import { formatRating } from '../lib/places-api.js';
+import {
+  moveIndex,
+  priorityDetail,
+  rankFromHash,
+} from '../lib/priority-board.js';
 import { relaunchHref } from '../lib/relaunch.js';
 import {
   type CategoryItem,
@@ -26,6 +31,7 @@ import {
 import { reportHref } from '../lib/report-route.js';
 import { rose } from '../lib/rose.js';
 import GuestGate from './GuestGate.svelte';
+import InlineCode from './InlineCode.svelte';
 import ShareSheet from './ShareSheet.svelte';
 
 interface Priority {
@@ -96,6 +102,45 @@ const prioRows = $derived(
     };
   }),
 );
+/** Rang de la priorité ouverte (1 à 10) ; sur mobile, aucune tant qu’on n’a pas choisi. */
+let chosen = $state<number | null>(null);
+let reading = $state<'plain' | 'dev'>('plain');
+let narrow = $state(false);
+const lockedDomains = $derived(
+  new Set(items.filter((item) => item.locked).map((item) => item.id)),
+);
+const current = $derived(
+  chosen === null ? null : (prioRows[chosen - 1] ?? null),
+);
+const detail = $derived(
+  current
+    ? priorityDetail(
+        rows.find((entry) => entry.id === current.id),
+        lockedDomains.has(current.domain),
+        verified,
+      )
+    : null,
+);
+
+function choose(rank: number, toggle = false): void {
+  chosen = toggle && narrow && chosen === rank ? null : rank;
+  // replaceState : le lien profond suit le choix sans empiler l’historique (retour intact).
+  const base = `${location.pathname}${location.search}`;
+  history.replaceState(
+    history.state,
+    '',
+    chosen === null ? base : `${base}#prio-${chosen}`,
+  );
+}
+
+function onRowKey(event: KeyboardEvent, index: number): void {
+  const next = moveIndex(index, event.key, prioRows.length);
+  if (next === null) return;
+  event.preventDefault();
+  root?.querySelector<HTMLButtonElement>(`#prio-${next + 1} .top-b`)?.focus();
+  if (!narrow) choose(next + 1);
+}
+
 const pins = $derived(prioRows.slice(0, PIN_SPOTS.length));
 const topPins = $derived(pins.filter((_pin, index) => PIN_SPOTS[index]?.bar));
 const shotPins = $derived(pins.filter((_pin, index) => !PIN_SPOTS[index]?.bar));
@@ -176,6 +221,22 @@ function closeShare(): void {
 
 onMount(() => {
   openFromUrl();
+  const media = window.matchMedia('(max-width: 899px)');
+  narrow = media.matches;
+  chosen =
+    rankFromHash(location.hash, prioRows.length) ??
+    (narrow || prioRows.length === 0 ? null : 1);
+  const onMedia = (): void => {
+    narrow = media.matches;
+    if (!narrow && chosen === null && prioRows.length > 0) chosen = 1;
+  };
+  // Les repères de l’aperçu pointent vers #prio-N : ils ouvrent la priorité.
+  const onHash = (): void => {
+    const rank = rankFromHash(location.hash, prioRows.length);
+    if (rank !== null) chosen = rank;
+  };
+  media.addEventListener('change', onMedia);
+  window.addEventListener('hashchange', onHash);
   let stopRose: (() => void) | undefined;
   let stopReveal: (() => void) | undefined;
   let stopPins: (() => void) | undefined;
@@ -222,6 +283,8 @@ onMount(() => {
       document.getElementById(hash)?.scrollIntoView();
   });
   return () => {
+    media.removeEventListener('change', onMedia);
+    window.removeEventListener('hashchange', onHash);
     stopRose?.();
     stopReveal?.();
     stopPins?.();
@@ -253,10 +316,52 @@ const GUIDE_STEPS = ['note', 'prio', 'detail'] as const;
 
 {#snippet pin(item: (typeof prioRows)[number], index: number)}
   {@const spot = PIN_SPOTS[index]}
-  <a class="pin" class:p1={item.rank === 1} class:p2={item.rank === 2} class:p3={item.rank === 3} href={`#prio-${item.rank}`} data-pin={item.rank} aria-label={t('hub.pin.label', { n: item.rank, title: item.title })} data-pos={spot?.bar ? 'b' : undefined} data-al={spot?.al ? 'r' : undefined} style={`left:${spot?.left};top:${spot?.top};--k:${index};--d:${spot?.d}`}><span aria-hidden="true">{item.rank}</span><span class="tip" aria-hidden="true"><small class:t1={item.tone === 'crit'} class:t2={item.tone === 'fix'} class:t3={item.tone === 'check'}><svg aria-hidden="true"><use href={`#${toneIcon(item.tone)}`}/></svg>{toneLabel(item.tone)}</small>{item.title}</span></a>
+  <a class="pin" class:p1={item.rank === 1} class:p2={item.rank === 2} class:p3={item.rank === 3} href={`#prio-${item.rank}`} data-pin={item.rank} data-pos={spot?.bar ? 'b' : undefined} data-al={spot?.al ? 'r' : undefined} style={`left:${spot?.left};top:${spot?.prow};--k:${index};--d:${spot?.d}`}><span class="sr-only">{t('rp.pin.sr')} </span><span>{item.rank}</span><span class="tip"><small class:t1={item.tone === 'crit'} class:t2={item.tone === 'fix'} class:t3={item.tone === 'check'}><svg aria-hidden="true"><use href={`#${toneIcon(item.tone)}`}/></svg>{toneLabel(item.tone)}</small>{item.title}</span></a>
 {/snippet}
 
-<div class:guest-hub={guest} style="display:contents" bind:this={root}>
+{#snippet panel(item: (typeof prioRows)[number])}
+  {#key item.id}
+    <section class="pd" id="prio-detail" aria-labelledby="prio-detail-h">
+      <p class="pd-k mono">{t('rp.top.k', { n: item.rank, total: prioRows.length })}<span aria-hidden="true">·</span>{domainShort(item.domain)}</p>
+      <h3 id="prio-detail-h">{item.title}</h3>
+      {#if detail?.allowed}
+        <p class="pd-sev"><span class="st st-{toneClass(item.tone)}"><svg aria-hidden="true"><use href={`#${toneIcon(item.tone)}`}/></svg>{toneLabel(item.tone)}</span></p>
+        {#if detail.dev}
+          <div class="seg" role="group" aria-label={t('rp.top.switch')}>
+            <button type="button" aria-pressed={reading === 'plain'} onclick={() => { reading = 'plain'; }}>{t('rp.top.plain')}</button>
+            <button type="button" aria-pressed={reading === 'dev'} onclick={() => { reading = 'dev'; }}>{t('rp.top.dev')}</button>
+          </div>
+        {/if}
+        {#key reading}
+          {#if reading === 'dev' && detail.dev}
+            <div class="pd-body">
+              <p class="pd-l">{t('rp.top.steps')}</p>
+              <ol class="pd-steps">
+                {#each detail.dev.steps as step, i (i)}
+                  <li><InlineCode text={step} />{#if detail.dev.snippets[i]}<pre><code>{detail.dev.snippets[i]}</code></pre>{/if}</li>
+                {/each}
+              </ol>
+              <p class="pd-meta"><span>{t('rp.top.check')}</span><code>{detail.dev.checkId}</code></p>
+            </div>
+          {:else}
+            <div class="pd-body">
+              <p class="pd-why">{detail.why}</p>
+              <dl class="pd-dl">
+                <div><dt>{t('rp.top.effort')}</dt><dd>{detail.effort}</dd></div>
+                {#if detail.limit}<div><dt>{t('rp.top.limit')}</dt><dd>{detail.limit}</dd></div>{/if}
+              </dl>
+            </div>
+          {/if}
+        {/key}
+        {#if !publicLink}<a class="pd-go" href={item.href}>{t('rp.top.open', { name: domainShort(item.domain) })}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>{/if}
+      {:else}
+        <p class="pd-lock"><svg aria-hidden="true"><use href="#i-lock"/></svg><span><b>{t('domain.locked.badge')}</b> {t('domain.locked.teaser')}</span></p>
+      {/if}
+    </section>
+  {/key}
+{/snippet}
+
+<div class="loupe" class:guest-hub={guest} style="display:contents" bind:this={root}>
   <div class="page-h rv">
     <div>
       <nav class="crumbs" aria-label={t('hub.crumbs')}><ol>{#if !publicLink}<li><a href="/sites">{t('nav.sites.long')}</a></li>{/if}<li aria-current="page">{host}</li></ol></nav>
@@ -268,6 +373,8 @@ const GUIDE_STEPS = ['note', 'prio', 'detail'] as const;
           <span class="verified partial"><svg aria-hidden="true"><use href="#i-lock"/></svg>{partialText}</span>
         {/if}
       </div>
+      <!-- Le lien public affiche déjà ce verdict en tête (PublicScore). -->
+      {#if !publicLink}<p class="verdict-top"><span class="mono">{t('rp.verdict')}</span>{letter ? headline : t('hub.note.missing')}</p>{/if}
       {#if !publicLink}<p class="date">{t('hub.date')} <time datetime={stamp.toISOString().slice(0, 10)}>{formatDate(stamp)}</time></p>{/if}
     </div>
     {#if !publicLink}<div class="acts">
@@ -320,7 +427,6 @@ const GUIDE_STEPS = ['note', 'prio', 'detail'] as const;
       <div class="note-txt">
         <h2 id="t-note">{t('hub.note')}</h2>
         <p class="note-sub">{t('hub.note.sub', { n: scored })}</p>
-        <p class="note-p">{letter ? headline : t('hub.note.missing')}</p>
       </div>
     </div>
   </section>
@@ -342,11 +448,27 @@ const GUIDE_STEPS = ['note', 'prio', 'detail'] as const;
       <h2 id="t-prio">{t('hub.priorities')}</h2>
       <p>{t('hub.prio.sub', { n: prioRows.length })}</p>
     </div>
-    <ol class="prio">
-      {#each prioRows as item, index (item.id)}
-        <li class="pr rv" class:l1={index === 0} class:l2={index === 1} class:l3={index === 2} id={`prio-${item.rank}`} style={`--i:${index}`}><a href={publicLink ? `#prio-${item.rank}` : item.href}><span class="rk" class:r1={index === 0} class:r2={index === 1} class:r3={index === 2}>{item.rank}</span><span class="pt">{item.title}</span><span class="sev st st-{toneClass(item.tone)}"><svg aria-hidden="true"><use href={`#${toneIcon(item.tone)}`}/></svg>{toneLabel(item.tone)}</span><span class="dchip">{domainShort(item.domain)}</span><svg class="ico chev" width="20" height="20" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
-      {/each}
-    </ol>
+    {#if prioRows.length === 0}
+      <p class="board-empty rv" role="status">{t('rp.top.empty')}</p>
+    {:else}
+      <p class="sr-only" id="prio-keys">{t('rp.top.keys')}</p>
+      <div class="board">
+        <ol class="tops rv">
+          {#each prioRows as item, index (item.id)}
+            {@const open = chosen === item.rank}
+            <li class="prow" class:on={open} id={`prio-${item.rank}`} style={`--i:${index}`}>
+              <button type="button" class="top-b" aria-expanded={open} aria-controls={open ? 'prio-detail' : undefined} aria-describedby="prio-keys" onclick={() => choose(item.rank, true)} onkeydown={(event) => onRowKey(event, index)}><span class="top-n mono" aria-hidden="true">{String(item.rank).padStart(2, '0')}</span><span class="top-t">{item.title}<small>{domainShort(item.domain)}</small></span><span class="st st-{toneClass(item.tone)}"><svg aria-hidden="true"><use href={`#${toneIcon(item.tone)}`}/></svg>{toneLabel(item.tone)}</span></button>
+              {#if narrow && open}{@render panel(item)}{/if}
+            </li>
+          {/each}
+        </ol>
+        {#if !narrow}
+          <div class="board-side">
+            {#if current}{@render panel(current)}{:else}<p class="board-pick">{t('rp.top.pick')}</p>{/if}
+          </div>
+        {/if}
+      </div>
+    {/if}
   </section>
 
   <section aria-labelledby="t-dom">

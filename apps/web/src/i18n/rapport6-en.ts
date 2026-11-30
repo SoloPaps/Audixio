@@ -35,4 +35,18 @@ export const rapport6En: { [K in keyof typeof rapport6Fr]: string } = {
   'rp.guide.detail.title': 'The detail',
   'rp.guide.detail.text':
     'Each finding says what was measured, why it matters and how to fix it.',
+  'rp.verdict': 'Verdict',
+  'rp.pin.sr': 'Priority',
+  'rp.top.k': 'Priority {n} of {total}',
+  'rp.top.keys': 'Use the up and down arrows to move between priorities.',
+  'rp.top.switch': 'How to read this priority',
+  'rp.top.plain': 'For you',
+  'rp.top.dev': 'For the developer',
+  'rp.top.effort': 'Estimated time',
+  'rp.top.limit': 'Measurement limit',
+  'rp.top.steps': 'How to fix',
+  'rp.top.check': 'Check',
+  'rp.top.open': 'See in {name}',
+  'rp.top.pick': 'Pick a priority to see its detail.',
+  'rp.top.empty': 'Nothing to fix in the tested domains.',
 };

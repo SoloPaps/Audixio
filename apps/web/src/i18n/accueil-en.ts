@@ -114,7 +114,7 @@ export const accueilEn: { [K in keyof typeof accueilFr]: string } = {
 
   'ac.rep.h': 'One sentence for you. The details for your developer.',
   'ac.rep.p':
-    'The problem in plain words, then the technical detail. In this example, switch views in one click.',
+    'The problem in plain words, then the technical detail. In your report too, each priority reads both ways.',
   'ac.rep.who': 'Choose who reads the report.',
   'ac.rep.switch': 'Report view',
   'ac.rep.plain': 'For you',

@@ -217,6 +217,65 @@ test('hub, partage et domaine ouvert, bureau et 330 px', async ({ page }) => {
   await axe(page);
 });
 
+test('TOP 10 : détail de la priorité à côté, clavier, lien profond, mobile', async ({
+  page,
+}) => {
+  await install(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`/rapport/${AUDIT_ID}?theme=light`);
+  await expect(page.locator('.verdict-top')).toBeVisible();
+  const board = page.getByRole('region', { name: 'Priorités' });
+  const rows = board.locator('.top-b');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toHaveAttribute('aria-expanded', 'true');
+  const detail = page.locator('#prio-detail');
+  await expect(detail).toBeVisible();
+  await expect(
+    detail.getByRole('link', { name: /^Voir dans/ }),
+  ).toHaveAttribute('href', /\/domaines\//);
+
+  await rows.nth(0).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(rows.nth(1)).toBeFocused();
+  await expect(rows.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  await expect(rows.nth(0)).toHaveAttribute('aria-expanded', 'false');
+  await expect(page).toHaveURL(/#prio-2$/);
+  await page.keyboard.press('Home');
+  await expect(rows.nth(0)).toBeFocused();
+
+  // La lecture développeur n’existe que si le catalogue a des étapes (securite.hsts).
+  let devSeen = false;
+  for (const index of [0, 1]) {
+    await rows.nth(index).click();
+    const dev = detail.getByRole('button', { name: 'Pour le développeur' });
+    if ((await dev.count()) === 0) continue;
+    await dev.click();
+    await expect(dev).toHaveAttribute('aria-pressed', 'true');
+    await expect(detail.getByText('Comment corriger')).toBeVisible();
+    await expect(detail.getByText('securite.hsts')).toBeVisible();
+    devSeen = true;
+  }
+  expect(devSeen).toBe(true);
+  await axe(page);
+
+  await page.goto(`/rapport/${AUDIT_ID}?theme=dark#prio-2`);
+  await expect(rows.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  await axe(page);
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(`/rapport/${AUDIT_ID}?theme=light`);
+  await expect(rows.nth(0)).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#prio-detail')).toHaveCount(0);
+  await rows.nth(0).click();
+  await expect(page.locator('#prio-1 #prio-detail')).toBeVisible();
+  await rows.nth(0).click();
+  await expect(page.locator('#prio-detail')).toHaveCount(0);
+  const fit = await page.evaluate(
+    'document.documentElement.scrollWidth <= window.innerWidth + 1',
+  );
+  expect(fit).toBe(true);
+});
+
 test('domaine verrouillé sans indice précis', async ({ page }) => {
   await install(page, true);
   await page.setViewportSize({ width: 1280, height: 800 });

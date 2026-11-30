@@ -8,7 +8,7 @@ export const mqFr = {
   'mq.e.003': 'Exemple de rapport',
   'mq.e.004': 'Données fictives',
   'mq.e.005':
-    'Cette page est une démonstration : le site exemple.fr, les notes et les mesures sont inventés pour illustrer le fonctionnement d’un rapport Audixio.',
+    'Cette page est une démonstration : le site example.com, les notes et les mesures sont inventés pour illustrer le fonctionnement d’un rapport Audixio.',
   'mq.e.006': 'Du rapport global au correctif précis, en trois zooms',
   'mq.e.007':
     'Faites défiler : on part de la vue d’ensemble, on ouvre le domaine Performance, puis on déplie un constat jusqu’aux étapes de correction.',
@@ -36,10 +36,10 @@ export const mqFr = {
   'mq.e.028':
     'Une note par domaine, les priorités classées par impact, et l’endroit exact où chaque problème apparaît sur votre page.',
   'mq.e.029': 'Exemple de rapport fictif',
-  'mq.e.030': 'Audit de exemple.fr',
+  'mq.e.030': 'Audit de example.com',
   'mq.e.031': 'Propriété vérifiée',
   'mq.e.032': 'Audité le 28 oct. 2026',
-  'mq.e.033': 'exemple.fr',
+  'mq.e.033': 'example.com',
   'mq.e.034': 'Critique',
   'mq.e.035': 'Images trop volumineuses',
   'mq.e.036': 'À corriger',
@@ -229,7 +229,7 @@ export const mqFr = {
   'mq.e.short.priv': 'Vie privée',
   'mq.e.short.dns': 'DNS',
   'mq.e.prompt.role':
-    'Tu es un développeur web. Site : exemple.fr (exemple fictif). Domaine : Performance.',
+    'Tu es un développeur web. Site : example.com (exemple fictif). Domaine : Performance.',
   'mq.e.prompt.fix': 'À corriger',
   'mq.e.prompt.check': 'À vérifier',
   'mq.e.prompt.files': 'Fichiers : ',

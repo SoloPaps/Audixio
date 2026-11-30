@@ -35,4 +35,18 @@ export const rapport6Fr = {
   'rp.guide.detail.title': 'Le détail',
   'rp.guide.detail.text':
     'Chaque constat dit ce qui a été mesuré, pourquoi ça compte et comment le corriger.',
+  'rp.verdict': 'Verdict',
+  'rp.pin.sr': 'Priorité',
+  'rp.top.k': 'Priorité {n} sur {total}',
+  'rp.top.keys': 'Flèches haut et bas pour passer d’une priorité à l’autre.',
+  'rp.top.switch': 'Lecture de la priorité',
+  'rp.top.plain': 'Pour vous',
+  'rp.top.dev': 'Pour le développeur',
+  'rp.top.effort': 'Temps estimé',
+  'rp.top.limit': 'Limite de la mesure',
+  'rp.top.steps': 'Comment corriger',
+  'rp.top.check': 'Contrôle',
+  'rp.top.open': 'Voir dans {name}',
+  'rp.top.pick': 'Choisissez une priorité pour voir son détail.',
+  'rp.top.empty': 'Aucun point à corriger sur les domaines testés.',
 } as const;
