@@ -40,7 +40,7 @@ jobs:
 
       - name: zap-baseline
         if: steps.cible.outputs.scan == 'true'
-        uses: zaproxy/action-baseline@72166cb1b917b984128586ed28801f4b4a37a0e2 # 2026-05-09
+        uses: zaproxy/action-baseline@9bc383d5ae83eabf38a8c94da709e2d614d701eb # 2026-05-09
         with:
           target: ${{ vars.ZAP_TARGET }}
           rules_file_name: .zap/rules.tsv
