@@ -31,7 +31,7 @@ test('l’accueil montre l’exemple avant de demander l’adresse', async ({
   for (const name of [
     'De l’adresse au plan d’action.',
     'Ce qu’Audixio regarde.',
-    'Pour les pros : de quoi transmettre, et de quoi suivre.',
+    'Pour les pros : de quoi transmettre, et de quoi retrouver.',
   ]) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
