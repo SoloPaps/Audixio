@@ -107,6 +107,8 @@ const ALLOWED_HEX = new Set(
     '#8f6300',
     '#b9520f',
     '#8a1538',
+    // Loupe à rayons X (refonte v4), clair et sombre.
+    '#7cc4ff',
   ].map((hex) => hex.toLowerCase()),
 );
 
@@ -123,6 +125,11 @@ const ALLOWED_RGB = [
   'rgb(15 122 85 / 0.08)',
   'rgb(11 18 32 / 0.22)',
   'rgb(11 18 32 / 0.35)',
+  // Ombre en couches --sh-stack (refonte v4).
+  'rgb(20 21 24 / 0.06)',
+  'rgb(20 21 24 / 0.05)',
+  'rgb(20 21 24 / 0.14)',
+  'rgb(20 21 24 / 0.22)',
 ];
 const HEX =
   /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
@@ -248,7 +255,7 @@ describe('couleurs des CSS', () => {
           }
           if (
             /box-shadow\s*:/.test(line) &&
-            !/box-shadow\s*:\s*(?:var\(--(?:shadow-float|shadow|sh-lift|sh-dock)\)|none)\s*;/.test(
+            !/box-shadow\s*:\s*(?:var\(--(?:shadow-float|shadow|sh-lift|sh-dock|sh-stack)\)|none)\s*;/.test(
               line,
             )
           ) {

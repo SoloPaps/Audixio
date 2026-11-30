@@ -1,15 +1,35 @@
 ---
 import { t } from '../../../i18n/index.js';
+
+const qa = [
+  { q: t('ac.faq.q1'), a: t('ac.faq.a1') },
+  { q: t('ac.faq.q2'), a: t('ac.faq.a2') },
+  { q: t('ac.faq.q3'), a: t('ac.faq.a3') },
+  { q: t('ac.faq.q4'), a: t('ac.faq.a4') },
+  {
+    q: t('ac.faq.q5'),
+    a: t('ac.faq.a5'),
+    link: { href: '/robot', label: t('ac.faq.robot') },
+  },
+];
 ---
 
-<section class="sec wrap faq" id="faq" aria-labelledby="h-faq">
- <div class="faq-g">
-  <div class="sh" data-rv><p class="eyebrow">{t('ac.274')}</p><h2 id="h-faq">{t('ac.275')}</h2>
-   <a class="card-l" href="/methode"><span class="ib"><svg aria-hidden="true"><use href="#i-book"/></svg></span><span><b>{t('ac.276')}</b><small>{t('ac.277')}</small></span><svg class="arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-  <div class="faq-l" data-rv>
-   <details><summary>{t('ac.278')}<i aria-hidden="true"></i></summary><p>{t('ac.279')}</p></details>
-   <details><summary>{t('ac.280')}<i aria-hidden="true"></i></summary><p>{t('ac.281')}</p><a class="lnk" href="/robot"><span class="lnk-i"><svg aria-hidden="true"><use href="#i-scan"/></svg></span>{t('ac.282')}<svg class="lnk-a" aria-hidden="true"><use href="#i-arrow"/></svg></a></details>
-   <details><summary>{t('ac.283')}<i aria-hidden="true"></i></summary><p>{t('ac.284')}</p></details>
+<section class="sec" id="faq" aria-labelledby="h-faq">
+  <div class="wrap faq">
+    <div class="faq-t">
+      <h2 id="h-faq">{t('ac.faq.h')}</h2>
+      <a class="more" href="/methode">{t('ac.faq.method')}<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+    </div>
+    <div class="qa">
+      {qa.map((item) => (
+        <details>
+          <summary>{item.q}<svg aria-hidden="true"><use href="#lp-plus"></use></svg></summary>
+          <div class="qa-a">
+            <p>{item.a}</p>
+            {item.link && <a class="more" href={item.link.href}>{item.link.label}<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>}
+          </div>
+        </details>
+      ))}
+    </div>
   </div>
- </div>
 </section>

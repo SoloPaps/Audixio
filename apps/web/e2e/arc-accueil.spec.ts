@@ -9,40 +9,32 @@ test('l’accueil montre l’exemple avant de demander l’adresse', async ({
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Ce que votre site cache, révélé en quelques minutes.',
+      name: 'Comprenez enfin ce qui cloche sur votre site.',
     }),
   ).toBeVisible();
   await expect(
     page.getByText(
-      'Audixio passe votre site au scanner. Vous obtenez une note de A à F et la liste de ce qu’il faut corriger d’abord, en français simple.',
+      'Collez une adresse. Audixio vérifie la page et vous explique chaque problème en français simple, avec quoi faire et dans quel ordre.',
     ),
   ).toBeVisible();
   const address = page.getByLabel('Adresse du site à scanner');
   await expect(address).toHaveAttribute('type', 'text');
   await expect(address).toHaveAttribute('inputmode', 'url');
   await expect(
-    page.getByRole('button', { name: 'Scanner mon site, gratuit' }),
+    page.locator('#audit-form').getByRole('button', { name: 'Analyser' }),
   ).toBeVisible();
-  // L’exemple simulé est nommé comme tel, avec sa note.
-  const scan = page.locator('#top .scanner');
-  await expect(scan.getByText('Simulé', { exact: true })).toBeVisible();
-  await expect(scan.locator('[data-ringl]')).toHaveText('C');
-  await expect(scan.locator('[data-ringn2]')).toHaveText('67');
-  await expect(
-    page.getByRole('heading', {
-      level: 2,
-      name: 'Trois étapes, quelques minutes.',
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('heading', {
-      level: 2,
-      name: '8 contrôles sur votre site.',
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Commencez sans compte.' }),
-  ).toBeVisible();
+  // L’exemple est général et nommé comme fictif.
+  const demo = page.getByRole('region', {
+    name: 'Démonstration d’un rapport Audixio sur un site fictif',
+  });
+  await expect(demo.getByText('Données fictives')).toBeVisible();
+  for (const name of [
+    'De l’adresse au plan d’action.',
+    'Ce qu’Audixio regarde.',
+    'Pour les pros : de quoi transmettre, et de quoi retrouver.',
+  ]) {
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  }
   await expect(
     page
       .getByRole('navigation', { name: 'Navigation principale' })
@@ -71,7 +63,10 @@ test('une adresse incomplète reste sur l’accueil', async ({ page }) => {
     );
   });
   await page.getByLabel('Adresse du site à scanner').fill('not a url');
-  await page.getByRole('button', { name: 'Scanner mon site, gratuit' }).click();
+  await page
+    .locator('#audit-form')
+    .getByRole('button', { name: 'Analyser' })
+    .click();
   await expect(page).toHaveURL('/');
   await expect(page.getByText(/Indiquez une adresse complète/)).toBeVisible();
 });

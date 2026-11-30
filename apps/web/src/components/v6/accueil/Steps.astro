@@ -1,0 +1,26 @@
+---
+import { t } from '../../../i18n/index.js';
+import { isoFigure } from '../../../lib/motion/accueil-math.js';
+
+const steps = [
+  { n: 1, h: t('ac.s1.h'), p: t('ac.s1.p'), fig: isoFigure(1) },
+  { n: 2, h: t('ac.s2.h'), p: t('ac.s2.p'), fig: isoFigure(2) },
+  { n: 3, h: t('ac.s3.h'), p: t('ac.s3.p'), fig: isoFigure(3) },
+];
+---
+
+<section class="sec" id="etapes" aria-labelledby="h-etapes">
+  <div class="wrap">
+    <div class="head"><h2 id="h-etapes">{t('ac.steps.h')}</h2><p>{t('ac.steps.p')}</p></div>
+    <div class="track" aria-hidden="true"><i></i></div>
+    <ol class="steps">
+      {steps.map((s) => (
+        <li class="step">
+          <div class="fig"><svg class="draw" viewBox={s.fig.viewBox} aria-hidden="true"><g set:html={s.fig.body} /></svg></div>
+          <h3><span>{s.n}</span>{s.h}</h3>
+          <p>{s.p}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

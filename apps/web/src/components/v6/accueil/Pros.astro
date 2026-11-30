@@ -1,0 +1,52 @@
+---
+import { t } from '../../../i18n/index.js';
+import { sevLabel } from './demo.js';
+
+const checks = [
+  { b: t('ac.pro.c1'), s: t('ac.pro.c1.p'), sev: sevLabel('urgent') },
+  { b: t('ac.pro.c2'), s: t('ac.pro.c2.p'), sev: sevLabel('urgent') },
+  { b: t('ac.pro.c3'), s: t('ac.pro.c3.p'), sev: sevLabel('later') },
+  { b: t('ac.pro.c4'), s: t('ac.pro.c4.p'), sev: sevLabel('later') },
+];
+const feats = [
+  { icon: 'lp-doc', b: t('ac.pro.f1'), s: t('ac.pro.f1.p') },
+  { icon: 'lp-list', b: t('ac.pro.f2'), s: t('ac.pro.f2.p') },
+  { icon: 'lp-grid', b: t('ac.pro.f3'), s: t('ac.pro.f3.p') },
+  { icon: 'lp-sec', b: t('ac.pro.f4'), s: t('ac.pro.f4.p') },
+];
+const host = t('ac.demo.host');
+---
+
+<section class="sec" id="pros" aria-labelledby="h-pros">
+  <div class="wrap pros">
+    <div class="pros-t">
+      <h2 id="h-pros">{t('ac.pro.h')}</h2>
+      <p>{t('ac.pro.p')}</p>
+      <ul class="feat">
+        {feats.map((f) => (
+          <li><svg aria-hidden="true"><use href={`#${f.icon}`}></use></svg><div><b>{f.b}</b><span>{f.s}</span></div></li>
+        ))}
+      </ul>
+      <div class="pros-a">
+        <a class="btn btn-ink" href="/inscription">{t('ac.pro.cta')}</a>
+        <a class="btn btn-line" href="/pro">{t('ac.pro.more')}</a>
+      </div>
+    </div>
+    <div class="docs" aria-hidden="true">
+      <div class="doc back">
+        <div class="dh"><span>{t('ac.pro.doc')}</span><span>{host}</span></div>
+        <h4>{t('ac.pro.doc.h')}</h4>
+        <div class="ln2 w80"></div><div class="ln2 w92"></div><div class="ln2 w64"></div>
+      </div>
+      <div class="doc front">
+        <div class="dh"><span>{t('ac.pro.f2')}</span><span>{host}</span></div>
+        <h4>{t('ac.pro.brief.h')}</h4>
+        <p class="doc-p">{t('ac.pro.brief.p')}</p>
+        {checks.map((c) => (
+          <div class="ck"><i></i><div><b>{c.b}</b><span>{c.s}</span></div><span class="pill">{c.sev}</span></div>
+        ))}
+        <p class="fake">{t('ac.demo.fake')}</p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,41 @@
+---
+import { t } from '../../../i18n/index.js';
+import { findings, sevLabel } from './demo.js';
+
+const F = findings();
+const items = [
+  { f: F[0], plain: t('ac.rep.f1') },
+  { f: F[1], plain: t('ac.rep.f2') },
+  { f: F[2], plain: t('ac.rep.f3') },
+];
+---
+
+<section class="sec" id="rapport" aria-labelledby="h-rapport">
+  <div class="wrap">
+    <div class="head"><h2 id="h-rapport">{t('ac.rep.h')}</h2><p>{t('ac.rep.p')}</p></div>
+    <div class="report">
+      <div class="aud">
+        <p>{t('ac.rep.who')}</p>
+        <div class="switch" role="group" aria-label={t('ac.rep.switch')} data-switch>
+          <i aria-hidden="true"></i>
+          <button type="button" aria-pressed="true" data-aud="plain">{t('ac.rep.plain')}</button>
+          <button type="button" aria-pressed="false" data-aud="dev">{t('ac.rep.dev')}</button>
+        </div>
+        <a class="more" href="/exemple-rapport">{t('ac.rep.more')}<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      </div>
+      <article class="sheet" data-sheet>
+        <div class="sheet-h"><b>{t('ac.demo.host')}</b><span class="fake">{t('ac.demo.fake')}</span><span class="pill">{t('ac.demo.count')}</span></div>
+        <p class="verdict">{t('ac.rep.verdict')}</p>
+        {items.map(({ f, plain }) => f && (
+          <div class="fx">
+            <span class:list={['g', `g-${f.sev}`, 'lt']}></span>
+            <h3>{f.title}</h3>
+            <span class="pill">{sevLabel(f.sev)}</span>
+            <p class="fx-plain">{plain}</p>
+            <p class="fx-dev" hidden>{f.dev}</p>
+          </div>
+        ))}
+      </article>
+    </div>
+  </div>
+</section>

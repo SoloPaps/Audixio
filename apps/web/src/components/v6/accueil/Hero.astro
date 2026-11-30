@@ -1,0 +1,19 @@
+---
+import { t } from '../../../i18n/index.js';
+import HomeAuditForm from '../../HomeAuditForm.svelte';
+import Instrument from './Instrument.astro';
+---
+
+<section class="hero" id="top" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="hero-grid">
+      <h1 id="h1"><span class="ln">{t('ac.hero.l1')}</span> <span class="ln">{t('ac.hero.l2')}</span> <span class="ln">{t('ac.hero.l3')}</span></h1>
+      <div class="hero-side">
+        <p class="lede">{t('ac.hero.lede')}</p>
+        <HomeAuditForm label={t('ac.form.label')} submit={t('ac.form.submit')} hint={t('ac.form.hint')} client:load />
+        <p class="fine">{t('ac.hero.fine')}</p>
+      </div>
+    </div>
+    <Instrument />
+  </div>
+</section>

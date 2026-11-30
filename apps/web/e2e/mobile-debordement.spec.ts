@@ -1036,6 +1036,27 @@ test.describe('débordement mobile', () => {
               );
             }),
         );
+        // Le redimensionnement lance des transitions (même à 0,01 ms en
+        // mouvement réduit) : on mesure la mise en page posée, pas l'état de départ.
+        await page.evaluate(async () => {
+          const view = globalThis as unknown as {
+            document: {
+              getAnimations: () => {
+                constructor: { name: string };
+                finished: Promise<unknown>;
+              }[];
+            };
+            setTimeout: (done: () => void, ms: number) => void;
+          };
+          const moving = view.document
+            .getAnimations()
+            .filter((anim) => anim.constructor.name === 'CSSTransition')
+            .map((anim) => anim.finished.catch(() => undefined));
+          await Promise.race([
+            Promise.all(moving),
+            new Promise<void>((done) => view.setTimeout(done, 2_000)),
+          ]);
+        });
         const pageIssues = await collect(page, width, 'page');
         problems.push(...pageIssues);
         if (width === 330) await shoot(page, scene.id);

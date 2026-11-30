@@ -10,11 +10,14 @@ async function expectNoViolations(
       document: {
         getAnimations: () => Array<{
           effect: { getTiming: () => { iterations: number } } | null;
+          timeline: { constructor: { name: string } } | null;
           finished: Promise<unknown>;
         }>;
       };
     };
     const pending = view.document.getAnimations().filter((item) => {
+      // Une animation liée au défilement ne finit qu’au défilement.
+      if (item.timeline?.constructor.name !== 'DocumentTimeline') return false;
       const iterations = item.effect?.getTiming().iterations ?? 1;
       return Number.isFinite(iterations);
     });

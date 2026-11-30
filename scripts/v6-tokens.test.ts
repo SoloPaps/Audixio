@@ -20,9 +20,23 @@ describe('jetons v6', () => {
     expect(light).toContain('--sans: "Geist"');
     expect(light).toContain('--mono: "Geist Mono"');
     expect(light).not.toMatch(/--d-[a-z0-9]+\s*:/);
+    // La loupe à rayons X garde la même teinte dans les deux thèmes : seule exception.
+    const sansXr = light.toLowerCase().replace('--xr: #7cc4ff;', '');
     for (const banned of ['#06090d', '#7cc4ff', '#e8eef6', '#ff7a6b']) {
-      expect(light.toLowerCase()).not.toContain(banned);
+      expect(sansXr).not.toContain(banned);
     }
+  });
+
+  it('pose les jetons de titre, l’ombre en couches et la couleur rayons X', () => {
+    expect(light).toContain(
+      '--serif: "Newsreader", "Iowan Old Style", Georgia, serif;',
+    );
+    for (const t of ['--t-h1:', '--t-h2:', '--t-lede:', '--t-final:']) {
+      expect(light).toContain(t);
+    }
+    expect(light).toContain('--sh-stack:');
+    expect(light).toContain('--xr: #7cc4ff;');
+    expect(dark).toContain('--sh-stack:');
   });
 
   it('relaye le sombre uniquement par des --d-v* dans theme-dark.css', () => {

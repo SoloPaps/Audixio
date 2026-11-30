@@ -1,134 +1,27 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import { toEnglish } from './en-session.js';
 
 /**
- * Accueil v6 : interactions au clavier et à la souris, mouvement réduit,
- * stabilité de la mise en page, liens réels, barre et dock.
- * Contraste, sombre, anglais et 390 px : pages.spec.
+ * Accueil (maquette v4) : ancre du formulaire, loupe à la souris et au clavier,
+ * mouvement réduit, sans JavaScript, FAQ, anglais, liens réels, CLS et axe.
  */
 
 async function open(page: Page, query = ''): Promise<void> {
   await page.goto(`/${query}`);
-  await page.locator('main.ac').waitFor();
+  await page.locator('main.lp').waitFor();
+  // Formulaire du héros hydraté : une saisie plus tôt serait effacée.
+  await page.waitForFunction(
+    "!document.querySelector('astro-island[ssr] #audit-form')",
+  );
 }
 
-test.describe('accueil v6', () => {
-  test('mouvement réduit : le scan est posé sur son résultat, sans animation', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page);
-    const hero = page.locator('#top');
-    await expect(hero.locator('[data-ringl]')).toHaveText('C');
-    await expect(hero.locator('[data-ringn2]')).toHaveText('67');
-    await expect(hero.locator('[data-scanst]')).toHaveText('Scan terminé');
-    await expect(hero.locator('.journal li.on')).toHaveCount(5);
-    await page.locator('#comment [data-ringn]').scrollIntoViewIfNeeded();
-    await expect(page.locator('#comment [data-ringn]')).toHaveText('8');
-  });
+const lensX = (page: Page): Promise<string> =>
+  page.evaluate<string>(
+    "document.querySelector('#demo .screen').style.getPropertyValue('--lx')",
+  );
 
-  test('les 8 domaines se choisissent au clavier, le panneau suit', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page);
-    const tabs = page.locator('#domaines [role=tab]');
-    await expect(tabs).toHaveCount(8);
-    await tabs.first().focus();
-    await page.keyboard.press('ArrowDown');
-    await expect(tabs.nth(1)).toBeFocused();
-    await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-    await expect(tabs.first()).toHaveAttribute('aria-selected', 'false');
-    const panel = page.locator('#domaines [role=tabpanel].on');
-    await expect(panel).toHaveCount(1);
-    await expect(panel).toContainText('Google');
-    await page.keyboard.press('End');
-    await expect(tabs.nth(7)).toHaveAttribute('aria-selected', 'true');
-    await page.keyboard.press('Home');
-    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-  });
-
-  test('le jeu compte les problèmes trouvés, puis félicite à 4 sur 4', async ({
-    page,
-  }) => {
-    await open(page);
-    const game = page.locator('#jeu');
-    const spots = game.locator('.spot');
-    await spots.nth(0).click();
-    await expect(spots.nth(0)).toHaveAttribute('aria-pressed', 'true');
-    await expect(game.locator('[data-gn]')).toHaveText('1');
-    await game.locator('[data-all]').click();
-    await expect(game.locator('[data-gall]')).toBeVisible();
-    await expect(game.locator('[data-gcount]')).toBeHidden();
-    await expect(game.locator('[data-xr]')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-  });
-
-  test('l’aperçu du rapport met en avant le point choisi', async ({ page }) => {
-    await open(page);
-    const keys = page.locator('#rapport [data-hl]');
-    await keys.nth(2).click();
-    await expect(keys.nth(2)).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#rapport .rp-body')).toHaveAttribute(
-      'data-hl-on',
-      '3',
-    );
-  });
-
-  test('FAQ : Échap referme la question ouverte et rend le focus', async ({
-    page,
-  }) => {
-    await open(page);
-    const first = page.locator('#faq details').first();
-    await first.locator('summary').click();
-    await expect(first).toHaveAttribute('open', '');
-    await first.locator('summary').focus();
-    await page.keyboard.press('Escape');
-    await expect(first).not.toHaveAttribute('open', '');
-    await expect(first.locator('summary')).toBeFocused();
-  });
-
-  test('HTML valide : chaque légende est l’enfant direct de sa figure', async ({
-    page,
-  }) => {
-    // qualite.html (self-audit) refuse une figcaption hors de <figure>.
-    await page.goto('/');
-    const stray = await page
-      .locator('figcaption')
-      .evaluateAll(
-        (nodes) =>
-          nodes.filter((node) => node.parentElement?.tagName !== 'FIGURE')
-            .length,
-      );
-    expect(stray).toBe(0);
-    await expect(page.locator('figure.scanner')).toHaveAttribute(
-      'aria-labelledby',
-      'scan-cap',
-    );
-    await expect(page.locator('#scan-cap')).toBeVisible();
-  });
-
-  test('fenêtre visiteur ouverte : la page v6 ne défile plus derrière', async ({
-    page,
-  }) => {
-    // guest-gate.css visait html[data-vue] (Canon) ; V6Page n’a que data-v6.
-    await page.goto('/');
-    await page
-      .locator('html')
-      .evaluate((html) => html.classList.add('gg-lock'));
-    const body = await page.locator('body').evaluate(
-      (node) =>
-        (
-          globalThis as unknown as {
-            getComputedStyle: (el: unknown) => { overflow: string };
-          }
-        ).getComputedStyle(node).overflow,
-    );
-    expect(body).toBe('hidden');
-  });
-
+test.describe('accueil', () => {
   test('« Scanner mon site » mène au formulaire du héros', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page);
@@ -156,54 +49,116 @@ test.describe('accueil v6', () => {
     });
     await page.getByLabel('Adresse du site à scanner').fill('exemple.fr');
     await page
-      .getByRole('button', { name: 'Scanner mon site, gratuit' })
+      .locator('#audit-form')
+      .getByRole('button', { name: 'Analyser' })
       .click();
     await expect.poll(() => sent).toBe('https://exemple.fr');
   });
 
-  test('le dock reste caché sur le héros et apparaît dans les sections', async ({
+  test('exemple général et étiqueté : example.com, données fictives', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
     await open(page);
-    const dock = page.locator('nav.dock');
-    await expect(dock).not.toHaveClass(/\bon\b/);
-    await page.locator('#couches').scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 400);
-    await expect(dock).toHaveClass(/\bon\b/);
-    await expect(dock.locator('.dock-l a')).toHaveCount(8);
+    const demo = page.locator('#demo');
+    await expect(demo.getByText('Données fictives').first()).toBeVisible();
+    await expect(demo.locator('.ws b')).toHaveText('example.com');
+    await expect(page.locator('main')).not.toContainText(
+      /ostéo|cabinet|Lyon|rendez-vous/i,
+    );
   });
 
-  test('dock au large : sans bouton de menu, chaque libellé sur une ligne', async ({
+  test('la loupe suit le point choisi, à la souris et au clavier', async ({
     page,
   }) => {
-    // left: 50% bornait le dock à la moitié de l’écran : libellés sur deux
-    // lignes, et le bouton « Sections » s’affichait aussi en 1440 px.
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
-    await page.locator('#couches').scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 400);
-    const dock = page.locator('nav.dock');
-    await expect(dock).toHaveClass(/\bon\b/);
-    await expect(dock.locator('.dock-btn')).toBeHidden();
-    for (const link of await dock.locator('.dock-l a').all()) {
-      const box = await link.boundingBox();
-      expect(box?.height ?? 99).toBeLessThan(48);
-    }
+    const rows = page.locator('#demo .row');
+    await expect(rows).toHaveCount(5);
+    await rows.nth(1).click();
+    await expect(rows.nth(1)).toHaveAttribute('aria-current', 'true');
+    await expect(
+      page.locator('#insp .insp-p:not([hidden]) .insp-t'),
+    ).toHaveText('La page n’a pas de titre');
+    await expect(page.locator('#demo .call.on')).toHaveCount(1);
+
+    // Filtre « Urgent » : seuls les deux points urgents restent.
+    await page.locator('#demo .seg [data-f="urgent"]').click();
+    await expect(page.locator('#demo .rows li:not([hidden])')).toHaveCount(2);
+
+    // Clavier : les flèches déplacent la loupe, Tab atteint les points.
+    const screen = page.locator('#demo .screen');
+    await screen.focus();
+    const before = await lensX(page);
+    await page.keyboard.press('ArrowRight');
+    expect(await lensX(page)).not.toBe(before);
+    await rows.first().focus();
+    await page.keyboard.press('Enter');
+    await expect(rows.first()).toHaveAttribute('aria-current', 'true');
   });
 
-  test('dock en 390 px : toute la largeur, le menu s’ouvre', async ({
+  test('le rapport passe de « Pour vous » au détail développeur', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
-    await page.locator('#couches').scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 400);
-    const dock = page.locator('nav.dock');
-    await expect(dock).toHaveClass(/\bon\b/);
-    expect((await dock.boundingBox())?.width ?? 0).toBeGreaterThan(330);
-    await dock.locator('.dock-btn').click();
-    await expect(dock.locator('.dock-l')).toBeVisible();
+    const dev = page.locator('#rapport [data-aud="dev"]');
+    await dev.click();
+    await expect(dev).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#rapport .fx-dev').first()).toBeVisible();
+    await expect(page.locator('#rapport .fx-plain').first()).toBeHidden();
+  });
+
+  test('les 8 domaines suivent la matrice des droits sans compte', async ({
+    page,
+  }) => {
+    await open(page);
+    const doms = page.locator('#domaines .dom');
+    await expect(doms).toHaveCount(8);
+    await expect(page.locator('#domaines [data-right="open"]')).toHaveCount(4);
+    await expect(page.locator('#domaines [data-right="partial"]')).toHaveCount(
+      1,
+    );
+    await expect(page.locator('#domaines [data-right="locked"]')).toHaveCount(
+      3,
+    );
+  });
+
+  test('mouvement réduit : tout est posé, sans intro ni cycle', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    await expect(page.locator('#demo .rows li.in')).toHaveCount(5);
+    await expect(page.locator('#demo [data-st="done"]')).toBeVisible();
+    await expect(page.locator('#demo [data-st="run"]')).toBeHidden();
+    await page.locator('.manif').scrollIntoViewIfNeeded();
+    const words = page.locator('.manif .ink-w span');
+    await expect(words.first()).toHaveClass(/\bon\b/);
+    await expect(words.last()).toHaveClass(/\bon\b/);
+  });
+
+  test('sans JavaScript, le contenu reste lisible', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(page.locator('#demo .rows li').first()).toBeVisible();
+    await expect(page.locator('#insp .insp-p').first()).toBeVisible();
+    await expect(page.locator('.manif .ink-src')).toBeVisible();
+    await expect(page.locator('#etapes .draw path').first()).toBeVisible();
+    await ctx.close();
+  });
+
+  test('FAQ : Échap referme la question ouverte et rend le focus', async ({
+    page,
+  }) => {
+    await open(page);
+    const first = page.locator('#faq details').first();
+    await first.locator('summary').click();
+    await expect(first).toHaveAttribute('open', '');
+    await first.locator('summary').focus();
+    await page.keyboard.press('Escape');
+    await expect(first).not.toHaveAttribute('open', '');
+    await expect(first.locator('summary')).toBeFocused();
   });
 
   test('chaque lien de la page mène à une page qui existe', async ({
@@ -212,48 +167,48 @@ test.describe('accueil v6', () => {
   }) => {
     await open(page);
     const hrefs = await page
-      .locator('main.ac a[href^="/"], footer a[href^="/"]')
+      .locator('main.lp a[href^="/"], footer a[href^="/"]')
       .evaluateAll((links) => [
         ...new Set(
           links.map((link) => (link.getAttribute('href') ?? '').split('#')[0]),
         ),
       ]);
-    expect(hrefs.length).toBeGreaterThan(5);
+    expect(hrefs).toEqual(
+      expect.arrayContaining(['/pro', '/inscription', '/methode']),
+    );
     for (const href of hrefs) {
       const res = await request.get(href || '/');
       expect(res.status(), href).toBeLessThan(400);
     }
   });
 
-  // CI 12/11, CLS 0,117 à 390 px : le halo du héros (inset: -10 %) suivait la
-  // hauteur du héros ; un premier rendu avant la fin du HTML le faisait remonter.
-  test('halo du héros : sa position ne dépend pas de la hauteur du héros', async ({
+  test('axe : aucune violation grave, en clair et en sombre', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 900 });
-    await open(page);
-    const hero = page.locator('#top');
-    const top = () =>
-      hero.evaluate((node) =>
-        Number.parseFloat(
-          (
-            globalThis as unknown as {
-              getComputedStyle: (
-                el: unknown,
-                pseudo: string,
-              ) => { top: string };
-            }
-          ).getComputedStyle(node, '::before').top,
-        ),
+    // États finaux (sans fondu en cours) ; les mots estompés du manifeste sont aussi vérifiés ensuite.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const theme of ['light', 'dark']) {
+      await open(page, `?theme=${theme}`);
+      await page.waitForTimeout(500);
+      const results = await new AxeBuilder({ page }).include('main').analyze();
+      const grave = results.violations.filter((v) =>
+        ['serious', 'critical'].includes(v.impact ?? ''),
       );
-    const before = await top();
-    await hero.evaluate((node) => {
-      node.style.minHeight = `${node.offsetHeight * 2}px`;
-    });
-    expect(await top()).toBe(before);
+      expect(
+        grave.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`),
+        theme,
+      ).toEqual([]);
+    }
+    // Mots du manifeste encore estompés : contraste de grand texte tenu.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, '?theme=light');
+    const ink = await new AxeBuilder({ page })
+      .include('.manif')
+      .withRules(['color-contrast'])
+      .analyze();
+    expect(ink.violations).toEqual([]);
   });
 
-  // Le premier rendu (police de repli) et le rendu final (Geist) ont la même géométrie.
   for (const width of [1440, 390]) {
     test(`mise en page stable au chargement, ${width} px (CLS < 0,1)`, async ({
       page,
@@ -269,17 +224,10 @@ test.describe('accueil v6', () => {
             window.__shifts.push({
               value: Number(entry.value.toFixed(3)),
               at: Math.round(entry.startTime),
-              bar: innerWidth - document.documentElement.clientWidth,
-              html: document.documentElement.className,
-              fonts: document.fonts.status,
-              sheets: document.styleSheets.length,
               nodes: entry.sources.map((s) => {
                 const n = s.node;
-                if (!n || !n.nodeName) return '?';
-                const el = n.nodeType === 1 ? n : n.parentElement;
-                const id = el && el.id ? '#' + el.id : '';
-                const cls = el && typeof el.className === 'string' ? '.' + el.className.split(' ').join('.') : '';
-                return (n.nodeName + id + cls).slice(0, 60) + ' ' + JSON.stringify([s.previousRect.x, s.previousRect.y, s.previousRect.width, s.previousRect.height, s.currentRect.x, s.currentRect.y, s.currentRect.width, s.currentRect.height]);
+                const el = n && n.nodeType === 1 ? n : n && n.parentElement;
+                return el ? (el.tagName + '.' + String(el.className)).slice(0, 60) : '?';
               }),
             });
           }
@@ -288,23 +236,35 @@ test.describe('accueil v6', () => {
       await open(page);
       await page.waitForTimeout(1500);
       const cls = await page.evaluate<number>('window.__cls');
-      // En cas d’échec, le message nomme les nœuds déplacés et le moment.
       const shifts = await page.evaluate<unknown>('window.__shifts');
       expect(cls, JSON.stringify(shifts)).toBeLessThan(0.1);
     });
   }
 
-  test('en anglais : titre, scan et jeu traduits', async ({ page }) => {
+  test('en anglais : titre, instrument et manifeste traduits', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
     await toEnglish(page);
     await open(page);
-    await expect(page.locator('h1')).toContainText('What your site hides');
-    await expect(page.locator('#top [data-scanst]')).toHaveText(
-      'Scan complete',
+    await expect(page.locator('h1')).toContainText('Finally understand');
+    await expect(page.locator('#demo [data-st="done"]')).toHaveText(
+      '5 points, 2 of them urgent',
     );
-    await expect(page.locator('#jeu [data-gcount]')).toContainText('found');
+    await expect(page.locator('#demo .row').first()).toContainText(
+      'The main button leads to an error',
+    );
+    await expect(page.locator('#demo .xray .xt.is').first()).toContainText(
+      'missing',
+    );
+    await expect(page.locator('.manif .ink-w')).toContainText(
+      'A score doesn’t tell you what to do.',
+    );
     await expect(page.locator('.axn-bar .axn-cta')).toHaveText(/Scan my site/);
+    await expect(page.locator('main')).not.toContainText(
+      /Données fictives|Analyse de la page/,
+    );
   });
 });

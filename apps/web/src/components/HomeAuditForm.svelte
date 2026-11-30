@@ -81,7 +81,7 @@ async function onSubmit(event: SubmitEvent): Promise<void> {
         spellcheck="false"
         required
         maxlength="2048"
-        placeholder="monsite.fr"
+        placeholder="example.com"
         aria-describedby={invalid ? `url-error${suffix}` : `url-hint${suffix}`}
         aria-invalid={invalid ? 'true' : undefined}
       />

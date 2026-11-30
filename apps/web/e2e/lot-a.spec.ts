@@ -110,7 +110,10 @@ test('aucune ligne de repère au survol mobile', async ({ page }) => {
 test('une adresse invalide reste sur l’accueil', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Adresse du site').fill('not a url');
-  await page.getByRole('button', { name: 'Scanner mon site, gratuit' }).click();
+  await page
+    .locator('#audit-form')
+    .getByRole('button', { name: 'Analyser' })
+    .click();
   await expect(page).toHaveURL('/');
   await expect(page.locator('#audit-form').getByRole('alert')).toContainText(
     'Indiquez une adresse complète',
@@ -142,34 +145,27 @@ test('la méthode n’a pas de point en trop', async ({ page }) => {
   await expect(page.getByText('version 2026.1.')).toHaveCount(0);
 });
 
-test('la note du scan ne chevauche pas le texte', async ({ page }) => {
+test('la bulle de la loupe reste dans l’aperçu', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    const total = page.locator('#top [data-tot]');
-    await expect(total).toBeVisible();
-    await expect(total.locator('[data-ringl]')).toHaveText('C');
-    // Fonction en chaîne : pas de helper __name injecté par la transpilation.
-    const boxes = await page.evaluate<{
-      title: boolean;
-      lines: boolean;
-    } | null>(`(() => {
-      const box = (node) => node.getBoundingClientRect();
-      const hit = (a, b) => {
-        const one = box(a);
-        const two = box(b);
-        return one.left < two.right && one.right > two.left && one.top < two.bottom && one.bottom > two.top;
-      };
-      const total = document.querySelector('#top [data-tot]');
-      const title = document.querySelector('#top h1');
-      const lines = [...document.querySelectorAll('#top .journal li')];
-      if (!total || !title || lines.length === 0) return null;
-      return { title: hit(total, title), lines: lines.some((line) => hit(total, line)) };
-    })()`);
-    expect(boxes, `${width}`).not.toBeNull();
-    expect(boxes?.title, `${width} titre`).toBe(false);
-    expect(boxes?.lines, `${width} journal`).toBe(false);
+    const rows = page.locator('#demo .row');
+    for (let i = 0; i < 5; i += 1) {
+      await rows.nth(i).click();
+      const call = page.locator('#demo .call.on');
+      await expect(call).toHaveCount(1);
+      // Fonction en chaîne : pas de helper __name injecté par la transpilation.
+      const inside = await page.evaluate<boolean>(`(() => {
+        const call = document.querySelector('#demo .call.on');
+        const screen = document.querySelector('#demo .screen');
+        if (!call || !screen) return false;
+        const a = call.getBoundingClientRect();
+        const b = screen.getBoundingClientRect();
+        return a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom;
+      })()`);
+      expect(inside, `${width} point ${i + 1}`).toBe(true);
+    }
   }
 });
 
