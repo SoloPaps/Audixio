@@ -1,0 +1,112 @@
+---
+import { t } from '../../../i18n/index.js';
+import { findings, sevLabel } from './demo.js';
+import FakeSite from './FakeSite.astro';
+
+/**
+ * Instrument de démonstration : liste des points, inspecteur, aperçu à la loupe.
+ * Tout est rendu ici (lisible sans JavaScript, traduit par i18n/live) ;
+ * lib/motion/accueil.ts ne fait que montrer, cacher et placer.
+ */
+const F = findings();
+const side = [
+  { icon: 'lp-ref', label: t('ac.dom.seo'), cnt: '3', tone: '' },
+  { icon: 'lp-code', label: t('ac.dom.tech'), cnt: '2', tone: 'am' },
+  { icon: 'lp-perf', label: t('ac.dom.perf'), ok: true },
+  { icon: 'lp-a11y', label: t('ac.dom.a11y'), ok: true },
+  { icon: 'lp-eco', label: t('ac.dom.eco'), ok: true },
+  { icon: 'lp-sec', label: t('ac.dom.sec'), lock: true },
+  { icon: 'lp-priv', label: t('ac.dom.priv'), lock: true },
+  { icon: 'lp-mail', label: t('ac.dom.dns'), lock: true },
+];
+---
+
+<div class="demo" id="demo">
+  <div class="tilt">
+    <div class="app dark" role="region" aria-label={t('ac.demo.region')} data-app>
+      <aside class="side" aria-hidden="true">
+        <div class="ws"><span class="fav"></span><div><b>{t('ac.demo.host')}</b><small>{t('ac.demo.fictive')}</small></div></div>
+        <span class="si"><svg><use href="#lp-grid"></use></svg>{t('ac.demo.overview')}</span>
+        <span class="si on"><svg><use href="#lp-list"></use></svg>{t('ac.demo.todo')}<span class="n">5</span></span>
+        <span class="si"><svg><use href="#lp-clock"></use></svg>{t('ac.demo.history')}</span>
+        <p class="side-h">{t('ac.demo.domains')}</p>
+        {side.map((d) => (
+          <span class="si">
+            <svg><use href={`#${d.icon}`}></use></svg>{d.label}
+            {d.cnt && <span class:list={['cnt', d.tone]}>{d.cnt}</span>}
+            {d.ok && <svg class="ok"><use href="#lp-check"></use></svg>}
+            {d.lock && <svg class="lock"><use href="#lp-lock"></use></svg>}
+          </span>
+        ))}
+        <p class="side-foot">{t('ac.demo.lockfoot')}</p>
+      </aside>
+
+      <section class="list" aria-label={t('ac.demo.list')}>
+        <div class="list-h">
+          <b>{t('ac.demo.todo')}</b>
+          <span class="status" role="status"><span data-st="run" hidden>{t('ac.demo.scanning')}</span><span data-st="done">{t('ac.demo.count')}</span></span>
+          <div class="seg" role="group" aria-label={t('ac.demo.filter')}>
+            <button type="button" aria-pressed="true" data-f="all">{t('ac.demo.all')}</button>
+            <button type="button" aria-pressed="false" data-f="urgent">{t('ac.sev.urgent')}</button>
+          </div>
+        </div>
+        <div class="bar"><i></i></div>
+        <ol class="rows">
+          {F.map((f, i) => (
+            <li class="in" data-sev={f.sev} data-spot={f.spot ?? undefined}>
+              <button type="button" class="row" aria-current={i === 0 ? 'true' : 'false'} aria-controls="insp" data-i={i}>
+                <span class:list={['g', `g-${f.sev}`]}></span>
+                <span class="rt"><b>{f.title}</b><small>{f.where}</small></span>
+                <span class="rd">{f.dom}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div class="insp" id="insp" aria-live="polite">
+          {F.map((f, i) => (
+            <div class="insp-p" data-i={i} hidden={i !== 0}>
+              <p class="insp-t">{f.title}</p>
+              <p class="meta"><span class:list={['g', `g-${f.sev}`]}></span><span>{sevLabel(f.sev)}</span><span class="dotsep" aria-hidden="true"></span><span>{f.dom}</span><span class="dotsep" aria-hidden="true"></span><span>{f.where}</span></p>
+              <dl>
+                <dt>{t('ac.demo.look')}</dt><dd>{f.look}</dd>
+                <dt>{t('ac.demo.why')}</dt><dd>{f.why}</dd>
+                <dt>{t('ac.demo.fix')}</dt><dd>{f.fix}</dd>
+              </dl>
+              <p class="d-dev" hidden>{f.dev}</p>
+            </div>
+          ))}
+          <div class="dev">
+            <button type="button" class="copy">
+              <svg aria-hidden="true"><use href="#lp-copy"></use></svg>
+              <span data-c="idle">{t('ac.demo.copy')}</span><span data-c="ok" hidden>{t('ac.demo.copied')}</span><span data-c="ko" hidden>{t('ac.demo.copyfail')}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="pv" aria-label={t('ac.demo.preview')}>
+        <div class="pv-h">
+          <span>{t('ac.demo.preview')}</span>
+          <span class="fake">{t('ac.demo.fake')}</span>
+          <span class="tog" aria-hidden="true"><span>{t('ac.demo.drag')}</span><kbd>{t('ac.demo.dragkey')}</kbd></span>
+        </div>
+        <div class="pv-in">
+          <div class="screen" tabindex="0" role="group" aria-label={t('ac.demo.lens')}>
+            <div class="scr" aria-hidden="true">
+              <FakeSite />
+              <FakeSite xray />
+              <div class="ring"></div>
+              {F.map((f, i) => (
+                <div class="call" data-i={i}><span class:list={['g', `g-${f.sev}`]}></span><span>{f.look}</span></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="caption">
+    <span><span class="fake">{t('ac.demo.fake')}</span> {t('ac.demo.caption')}</span>
+    <button type="button" class="pill replay" data-replay>{t('ac.demo.replay')}</button>
+  </div>
+</div>

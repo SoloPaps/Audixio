@@ -1,0 +1,67 @@
+---
+import { t } from '../../../i18n/index.js';
+
+/**
+ * Site fictif de la démonstration (example.com), rendu deux fois à l’identique :
+ * la surface, puis la radiographie qui ajoute les balises et les problèmes.
+ * Les étiquettes sont absolues : la géométrie des deux couches reste la même.
+ */
+interface Props {
+  xray?: boolean;
+}
+const { xray = false } = Astro.props;
+const host = t('ac.demo.host');
+---
+
+<div class:list={['layer', xray ? 'xray' : 'surface']}>
+  <div class="br">
+    <div class="br-tabs">
+      <span class="br-tab" data-spot="title">{xray && <span class="xt is">{'<title>'} <span>{t('ac.x.absent')}</span></span>}<i></i>{host}/</span>
+      <span class="br-plus">+</span>
+    </div>
+    <div class="br-url">
+      <svg viewBox="0 0 16 16"><use href="#lp-lock"></use></svg>{host}
+      {xray && <span class="xo" data-spot="desc">{t('ac.x.desc')}</span>}
+    </div>
+  </div>
+  <div class="fs">
+    <div class="fs-nav" data-x>
+      {xray && <span class="xt">{'<nav>'}</span>}
+      <span class="fs-logo"><i class="fs-mark"></i><span>{t('ac.fs.brand')}<small>{t('ac.fs.tagline')}</small></span></span>
+      <span class="fs-link">{t('ac.fs.nav1')}</span>
+      <span class="fs-link">{t('ac.fs.nav2')}</span>
+      <span class="fs-link">{t('ac.fs.nav3')}</span>
+      <span class="fs-btn" data-spot="link" data-x>{xray && <span class="xt is">{'<a href="/start"> → 404'}</span>}{t('ac.fs.cta')}</span>
+    </div>
+    <div class="fs-hero">
+      <div class="fs-h" data-x>{xray && <span class="xt">{'<h1>'}</span>}{t('ac.fs.h1')}</div>
+      <p class="fs-p" data-x>{xray && <span class="xt">{'<p>'}</span>}{t('ac.fs.p')}</p>
+    </div>
+    <div class="fs-cols">
+      <div class="fs-card" data-x>
+        {xray && <span class="xt">{'<section>'}</span>}
+        <b>{t('ac.fs.feat')}</b>
+        <p data-spot="html" data-x>{xray && <span class="xt is">{'<p>'} <span>{t('ac.x.html')}</span></span>}{t('ac.fs.f1')}<i class="fs-tog on"></i></p>
+        <p>{t('ac.fs.f2')}<i class="fs-tog on"></i></p>
+        <p>{t('ac.fs.f3')}<i class="fs-tog"></i></p>
+      </div>
+      <div class="fs-art" data-x>
+        {xray && <span class="xt">{'<img>'}</span>}
+        <span class="fs-art-h">{t('ac.fs.art')}</span>
+        <svg viewBox="0 0 300 120" preserveAspectRatio="none">
+          <path class="a-grid" d="M0 30H300M0 60H300M0 90H300"></path>
+          <g class="a-bars">
+            <rect x="14" y="70" width="22" height="50" rx="4"></rect>
+            <rect x="56" y="54" width="22" height="66" rx="4"></rect>
+            <rect x="98" y="62" width="22" height="58" rx="4"></rect>
+            <rect x="140" y="38" width="22" height="82" rx="4"></rect>
+            <rect x="182" y="46" width="22" height="74" rx="4"></rect>
+            <rect class="a-now" x="224" y="22" width="22" height="98" rx="4"></rect>
+            <rect x="266" y="58" width="22" height="62" rx="4"></rect>
+          </g>
+          <path class="a-line" d="M25 58C46 52 56 44 67 42s30 8 42 6 30-22 42-26 30 10 42 8 30-18 42-22 30 18 42 20"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>

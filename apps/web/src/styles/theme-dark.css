@@ -205,34 +205,52 @@ html[data-theme="dark"] {
     --bar: var(--d-vbg);
   }
 
-  /* Faux site de l’accueil : une page sombre, pas une grande surface claire. */
-  html[data-theme="dark"][data-v6] .ac {
-    --d-vfsbg: #131a23;
-    --d-vfsblock: #2b3543;
-    --d-vfsblock2: #1e2731;
-    --d-vfsbtn: #8d9aae;
-    --d-vfsfield: #2e3947;
-    --d-vfsimga: #26313f;
-    --d-vfsimgb: #3f4d61;
-    --d-vfsimgc: #334052;
-    --d-vfsimgd: #4b5b71;
-    --d-vfsink: #dde3ec;
-    --d-vfspale: #36404d;
-    --d-vfspale2: #3b4553;
-    --d-vgcw: #f2c14e;
-    --gC-w: var(--d-vgcw);
-    --fs-bg: var(--d-vfsbg);
-    --fs-block: var(--d-vfsblock);
-    --fs-block-2: var(--d-vfsblock2);
-    --fs-btn: var(--d-vfsbtn);
-    --fs-field: var(--d-vfsfield);
-    --fs-img-a: var(--d-vfsimga);
-    --fs-img-b: var(--d-vfsimgb);
-    --fs-img-c: var(--d-vfsimgc);
-    --fs-img-d: var(--d-vfsimgd);
-    --fs-ink: var(--d-vfsink);
-    --fs-pale: var(--d-vfspale);
-    --fs-pale-2: var(--d-vfspale2);
+  /* Accueil : site fictif, documents et plaques isométriques en sombre. L’instrument reste sombre. */
+  html[data-theme="dark"][data-v6] .lp {
+    --d-vlpshade: #000000;
+    --d-vlphitop: #12233b;
+    --d-vlphiside: #0d1b2e;
+    --d-vlpdocback: #10161f;
+    --d-vlpdocline: #1e2632;
+    --d-vlpdocbar: #1c2430;
+    --d-vlpchrome: #1a2029;
+    --d-vlpchromeln: #262d38;
+    --d-vlpsurf: #202733;
+    --d-vlptabink: #c9ced8;
+    --d-vlpchromeink: #8b93a1;
+    --d-vlpurlink: #a5adba;
+    --d-vlpurlln: #2a313c;
+    --d-vlpbg: #131a23;
+    --d-vlpink: #e3e7ee;
+    --d-vlpink2: #b2bac6;
+    --d-vlpink3: #8f98a6;
+    --d-vlpline: #232b36;
+    --d-vlpcardln: #29313c;
+    --d-vlprowln: #222a34;
+    --d-vlptog: #3a4452;
+    --d-vlpbrand: #4f9a80;
+    --lp-shade: var(--d-vlpshade);
+    --lp-hi-top: var(--d-vlphitop);
+    --lp-hi-side: var(--d-vlphiside);
+    --lp-doc-back: var(--d-vlpdocback);
+    --lp-doc-line: var(--d-vlpdocline);
+    --lp-doc-bar: var(--d-vlpdocbar);
+    --lp-fs-chrome: var(--d-vlpchrome);
+    --lp-fs-chrome-line: var(--d-vlpchromeln);
+    --lp-fs-surf: var(--d-vlpsurf);
+    --lp-fs-tab-ink: var(--d-vlptabink);
+    --lp-fs-chrome-ink: var(--d-vlpchromeink);
+    --lp-fs-url-ink: var(--d-vlpurlink);
+    --lp-fs-url-line: var(--d-vlpurlln);
+    --lp-fs-bg: var(--d-vlpbg);
+    --lp-fs-ink: var(--d-vlpink);
+    --lp-fs-ink-2: var(--d-vlpink2);
+    --lp-fs-ink-3: var(--d-vlpink3);
+    --lp-fs-line: var(--d-vlpline);
+    --lp-fs-card-line: var(--d-vlpcardln);
+    --lp-fs-row-line: var(--d-vlprowln);
+    --lp-fs-tog: var(--d-vlptog);
+    --lp-fs-brand: var(--d-vlpbrand);
   }
 
   /* Formules de /methode : l’encart radiographie, comme dans la maquette. */
