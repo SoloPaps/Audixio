@@ -124,19 +124,27 @@ test('/progression EN : les compteurs sont en anglais', async ({ page }) => {
 test('/ EN : la mention d’exemple suit l’ordre anglais', async ({ page }) => {
   await page.goto('/?theme=light');
   await toEnglish(page);
-  await expect(page.locator('#suite .sim-note')).toHaveText(
-    'Sample visuals, simulated data.',
+  await expect(page.locator('#demo .caption .fake')).toHaveText(
+    'Fictional data',
+  );
+  await expect(page.locator('#demo .caption')).toContainText(
+    'Demo on a fictional site.',
   );
 });
 
-test('/ EN : le scan animé du héros est en anglais', async ({ page }) => {
+test('/ EN : l’analyse animée de la démonstration est en anglais', async ({
+  page,
+}) => {
   await page.goto('/?theme=light');
   await toEnglish(page);
   await page.reload();
-  const status = page.locator('#top [data-scanst]');
-  await expect(status).toHaveText('Scan complete', { timeout: 15_000 });
+  const status = page.locator('#demo .status');
+  await expect(status).toHaveText('5 points, 2 of them urgent', {
+    useInnerText: true,
+    timeout: 15_000,
+  });
   await expect(status).not.toContainText('Analyse');
-  await expect(page.locator('#top .journal')).not.toContainText(/[éèàç]/);
+  await expect(page.locator('#demo .rows')).not.toContainText(/[éèàç]/);
 });
 
 // Clic sur « EN » avant l’hydratation : le navigateur suit le lien ?lang=en.

@@ -193,7 +193,10 @@ test('un audit injoignable sans domaine mesuré ouvre la page d’échec, jamais
   await page.goto('/');
   await waitForIslands(page);
   await page.getByLabel('Adresse du site').fill('https://absent.audixio.test');
-  await page.getByRole('button', { name: 'Scanner mon site, gratuit' }).click();
+  await page
+    .locator('#audit-form')
+    .getByRole('button', { name: 'Analyser' })
+    .click();
   await expect(page).toHaveURL(/\/audit-echoue/, { timeout: 20_000 });
   await expect(page.getByText('Audit interrompu').first()).toBeVisible();
   await expect(page.getByText('0/100')).toHaveCount(0);
@@ -211,7 +214,10 @@ test('l’échec d’un site injoignable nomme ce site, pas la maquette', async 
   await page.goto('/');
   await waitForIslands(page);
   await page.getByLabel('Adresse du site').fill('https://absent.audixio.test');
-  await page.getByRole('button', { name: 'Scanner mon site, gratuit' }).click();
+  await page
+    .locator('#audit-form')
+    .getByRole('button', { name: 'Analyser' })
+    .click();
   await expect(page).toHaveURL(/\/audit-echoue/, { timeout: 20_000 });
   await expect(page.getByText('Audit interrompu').first()).toBeVisible();
   await expect(page.getByText('absent.audixio.test').first()).toBeVisible();
@@ -229,7 +235,10 @@ test('« Relancer l’audit » relance le même site, jamais la progression nue 
   await page.goto('/');
   await waitForIslands(page);
   await page.getByLabel('Adresse du site').fill('https://absent.audixio.test');
-  await page.getByRole('button', { name: 'Scanner mon site, gratuit' }).click();
+  await page
+    .locator('#audit-form')
+    .getByRole('button', { name: 'Analyser' })
+    .click();
   await expect(page).toHaveURL(/\/audit-echoue\?id=/, { timeout: 20_000 });
   await page.getByRole('button', { name: 'Relancer l’audit' }).click();
   await expect(page).toHaveURL(/\/progression\?/, { timeout: 10_000 });

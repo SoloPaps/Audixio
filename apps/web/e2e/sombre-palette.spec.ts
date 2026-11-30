@@ -28,59 +28,42 @@ async function open(page: Page, url: string): Promise<void> {
   );
 }
 
-// Accueil v6 : jetons v6 (tokens.css, et theme-dark.css pour le sombre).
-test('accueil v6 sombre : fond, cartes un cran au-dessus, constats colorés', async ({
+// Accueil : jetons v6 (tokens.css, et theme-dark.css pour le sombre).
+// L’instrument de démonstration reste sombre dans les deux thèmes.
+test('accueil sombre : fond, feuilles un cran au-dessus, instrument sombre', async ({
   page,
 }) => {
   await open(page, '/?theme=dark');
   const paper = await css(page.locator('html'), 'backgroundColor');
   expect(paper).toBe('rgb(6, 9, 13)');
-  const plan = page.locator('#tarifs .plan').first();
-  expect(await css(plan, 'backgroundColor')).toBe('rgb(12, 18, 26)');
-  expect(await css(plan, 'borderTopColor')).toBe('rgb(27, 38, 51)');
-  expect(
-    await css(page.locator('#faq details').first(), 'backgroundColor'),
-  ).not.toBe(paper);
-  expect(
-    await css(page.locator('#couches .lyr li').first(), 'backgroundColor'),
-  ).toBe('rgb(17, 25, 36)');
-  // Constats du scan : rouge et vert éclaircis pour le fond sombre.
-  expect(
-    await css(
-      page.locator('#top .journal li.bad .d').first(),
-      'backgroundColor',
-    ),
-  ).toBe('rgb(255, 122, 107)');
-  expect(
-    await css(
-      page.locator('#top .journal li.good .d').first(),
-      'backgroundColor',
-    ),
-  ).toBe('rgb(94, 224, 176)');
+  expect(await css(page.locator('#rapport .sheet'), 'backgroundColor')).toBe(
+    'rgb(12, 18, 26)',
+  );
+  expect(await css(page.locator('#pros .doc.front'), 'backgroundColor')).toBe(
+    'rgb(12, 18, 26)',
+  );
+  // Site fictif : une page sombre, pas une grande surface claire.
+  expect(await css(page.locator('#demo .surface .fs'), 'backgroundColor')).toBe(
+    'rgb(19, 26, 35)',
+  );
+  expect(await css(page.locator('#demo .app'), 'backgroundColor')).toBe(
+    'rgb(12, 17, 23)',
+  );
 });
 
-test('accueil v6 clair : fond gris clair, cartes blanches, constats francs', async ({
+test('accueil clair : fond gris clair, feuilles blanches, instrument sombre', async ({
   page,
 }) => {
   await open(page, '/?theme=light');
   expect(await css(page.locator('html'), 'backgroundColor')).toBe(
     'rgb(243, 245, 248)',
   );
-  expect(
-    await css(page.locator('#tarifs .plan').first(), 'backgroundColor'),
-  ).toBe('rgb(255, 255, 255)');
-  expect(
-    await css(
-      page.locator('#top .journal li.bad .d').first(),
-      'backgroundColor',
-    ),
-  ).toBe('rgb(194, 52, 31)');
-  expect(
-    await css(
-      page.locator('#top .journal li.good .d').first(),
-      'backgroundColor',
-    ),
-  ).toBe('rgb(15, 122, 85)');
+  expect(await css(page.locator('#rapport .sheet'), 'backgroundColor')).toBe(
+    'rgb(255, 255, 255)',
+  );
+  expect(await css(page.locator('#demo .app'), 'backgroundColor')).toBe(
+    'rgb(12, 17, 23)',
+  );
 });
 
 function hexToRgb(hex: string): string {

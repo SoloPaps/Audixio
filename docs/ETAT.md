@@ -71,7 +71,7 @@ pnpm --filter @audixio/web exec playwright test --shard=1/4   # une part des e2e
   - l'anglais sans français ;
   - l'absence de débordement à 390 px.
 - `e2e/liens.spec.ts` : aucun lien interne mort ni ancre absente.
-- `e2e/accueil-v6.spec.ts` : clavier (onglets, FAQ), jeu, mouvement réduit, liens réels, dock, CLS, anglais.
+- `e2e/accueil-v6.spec.ts` : accueil maquette v4 (loupe à la souris et au clavier, mouvement réduit, sans JS, FAQ, droits des 8 domaines, liens réels, CLS, axe, anglais).
 - `e2e/exemple-v6.spec.ts` : gabarit v6, jetons v6 clair et sombre, 390 px, liens et ancres.
 - `e2e/methode-v6.spec.ts` : histoire épinglée, barème (E et F), calculette, FAQ, dock 1440/390, liens et ancres, CLS, anglais.
 - `e2e/mobile-debordement.spec.ts` : largeurs de 320 à 414 px, parcours invité et connecté.

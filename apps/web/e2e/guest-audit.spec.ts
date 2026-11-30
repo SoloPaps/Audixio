@@ -81,7 +81,10 @@ async function launch(page: Page, url = REACHABLE): Promise<void> {
   await page.goto('/');
   await waitForIslands(page);
   await page.getByLabel('Adresse du site').fill(url);
-  await page.getByRole('button', { name: 'Scanner mon site, gratuit' }).click();
+  await page
+    .locator('#audit-form')
+    .getByRole('button', { name: 'Analyser' })
+    .click();
 }
 
 async function watchGuest(
